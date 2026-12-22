@@ -109,6 +109,18 @@ function buildOffline(appHtml) {
   h = h.replace(/<link rel="(icon|apple-touch-icon)" href="\/icons[^>]*>\n?/g, '');
   h = h.replace('navigator.serviceWorker.register("/sw.js")', 'Promise.resolve()');
 
+  // Browser-enforced network lockout. Even if some code path slipped past the
+  // shim, the browser itself refuses any request that is not data:/blob:.
+  const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; " +
+    "font-src data:; connect-src data: blob:; media-src data: blob:; object-src 'none'; frame-src 'none'; " +
+    "worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'";
+  h = swap(h, /<meta charset="UTF-8">/, '<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">', 'charset meta');
+
+  // Build-time proof: no remote resource of any kind is referenced by the markup.
+  const remoteRes = h.match(/<(?:script|img|iframe|source|video|audio|embed|object|form)\b[^>]*\b(?:src|action|data)="(?:https?:)?\/\/[^"]*"|<link\b[^>]*\bhref="(?:https?:)?\/\/[^"]*"|@import|url\(\s*['"]?https?:/gi);
+  if (remoteRes) throw new Error('Offline build: remote resources referenced: ' + remoteRes.slice(0, 5).join(' | '));
+  if (!/Content-Security-Policy/.test(h)) throw new Error('Offline build: CSP missing');
+
   const leftover = h.match(/(?:src|href)="https?:\/\/(?:cdnjs|unpkg|fonts\.googleapis)[^"]*"/g);
   if (leftover) throw new Error('Offline build: external resources remain: ' + leftover.join(', '));
 

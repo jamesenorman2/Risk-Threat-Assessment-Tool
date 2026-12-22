@@ -4,6 +4,22 @@ All notable changes to the Risk & Threat Assessment Tool are recorded here.
 
 ---
 
+## v2.073 — 2026-12-22
+
+**Offline build is network-proof**
+- The offline file carries a Content-Security-Policy that makes the browser itself refuse
+  every request, script, image, font, stylesheet, frame and form post that is not local
+- The shim also refuses fetch, XMLHttpRequest, WebSocket, EventSource, sendBeacon, workers and
+  the OS share sheet in JavaScript, with a clear "Network access is disabled" message
+- External links and `window.open` to web addresses are blocked and the address is shown so it
+  can be copied; map tiles are not requested (blank grid); GitHub back-up is disabled and a
+  stored token is never loaded or re-saved; the threat-level fallback is labelled "not live"
+- The build fails if the markup references any remote resource
+- New `tests/offline-network.spec.js` traps every non-local request and every policy
+  violation during a full tour of the app, and checks the save / wipe / load JSON round-trip
+
+---
+
 ## v2.072 — 2026-12-22
 
 **Audit fixes: data integrity, risk engine, save safety, contrast**

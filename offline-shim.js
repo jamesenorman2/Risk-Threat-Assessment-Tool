@@ -1,18 +1,26 @@
 /*
   Offline shim — injected by build.js into the standalone offline build only.
 
-  The online app calls same-origin /api/* endpoints that live on Vercel. In the
-  single-file offline build there is no server, so this script intercepts those
-  calls and answers them from data bundled into the file (__RTA_BUNDLE__).
-  Everything else (postcodes.io, police.uk, MI5, GitHub, map tiles) is left
-  alone: it works if the machine happens to be online and fails fast, into the
-  app's existing fallbacks, if it isn't.
+  Goal: this file never touches the network. Data lives in this browser
+  (localStorage) and in the JSON files the user saves and loads.
+
+  Two layers enforce that:
+    1. A Content-Security-Policy <meta> (added by build.js) makes the browser
+       itself refuse every outbound request, image, font, script and form post.
+    2. This shim refuses the same things in JavaScript first, with clear errors,
+       so features fail cleanly instead of tripping the policy:
+         - /api/* calls are answered from data bundled into the file
+         - fetch / XMLHttpRequest / WebSocket / EventSource / sendBeacon to
+           anywhere else are rejected before any request is made
+         - links and window.open to http(s) addresses are blocked, and the
+           address is shown so it can be copied
+         - the OS share sheet is disabled (it hands files to other apps)
 */
 (function () {
   "use strict";
   window.__RTA_OFFLINE__ = true;
   var BUNDLE = window.__RTA_BUNDLE__ || {};
-  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  var MSG = "Network access is disabled in this offline build";
 
   function json(body, status) {
     return new Response(JSON.stringify(body), {
@@ -20,31 +28,71 @@
       headers: { "Content-Type": "application/json" }
     });
   }
+  function urlOf(input) { return typeof input === "string" ? input : (input && input.url) || String(input || ""); }
+  function isLocalScheme(u) { return /^(data:|blob:|about:)/i.test(u); }
+  function isRemote(u) { try { return /^(https?|wss?|ftp):$/.test(new URL(u, location.href).protocol); } catch (e) { return true; } }
 
-  window.fetch = function (input, init) {
-    var url = typeof input === "string" ? input : (input && input.url) || "";
+  // ---- fetch: bundled /api/* answers, everything else refused ------------
+  window.fetch = function (input) {
+    var url = urlOf(input);
+    if (isLocalScheme(url)) return Promise.reject(new TypeError(MSG));
     var path = url.replace(/^[a-z]+:\/\/[^/]+/i, "").split("?")[0];
+    if (isRemote(url) && /^[a-z]+:\/\//i.test(url)) return Promise.reject(new TypeError(MSG));
     switch (path) {
       case "/api/db":
         return Promise.resolve(json(BUNDLE.db));
       case "/api/martyns-law":
         // Bundled baseline only; no live legislation.gov.uk / GOV.UK check.
-        return Promise.resolve(json({
-          baseline: BUNDLE.martynsLaw,
-          live: { reachable: false },
-          drift: [],
-          checked: null
-        }));
+        return Promise.resolve(json({ baseline: BUNDLE.martynsLaw, live: { reachable: false }, drift: [], checked: null }));
       case "/api/threat-level":
-        // 503 sends the app to its own fallback (cached level, "verify at MI5").
+        // 503 sends the app to its own fallback (labelled "Offline build - not live").
         return Promise.resolve(json({ error: "offline build" }, 503));
       case "/api/report":
         return Promise.resolve(json({ error: "Server report is not available in the offline build" }, 501));
     }
-    if (/^\/api\//.test(path)) return Promise.resolve(json({ error: "offline build" }, 404));
-    if (!realFetch) return Promise.reject(new TypeError("offline"));
-    return realFetch(input, init);
+    return Promise.reject(new TypeError(MSG));
   };
+
+  // ---- every other way of talking to the network -------------------------
+  function refuse(name) { return function () { throw new Error(MSG + " (" + name + ")"); }; }
+  try { window.XMLHttpRequest = function () { throw new Error(MSG + " (XMLHttpRequest)"); }; } catch (e) {}
+  try { window.WebSocket = function () { throw new Error(MSG + " (WebSocket)"); }; } catch (e) {}
+  try { window.EventSource = function () { throw new Error(MSG + " (EventSource)"); }; } catch (e) {}
+  try { navigator.sendBeacon = function () { return false; }; } catch (e) {}
+  try { window.Worker = refuse("Worker"); window.SharedWorker = refuse("SharedWorker"); } catch (e) {}
+  try { Object.defineProperty(navigator, "serviceWorker", { value: undefined, configurable: true }); } catch (e) {}
+  try { navigator.share = undefined; navigator.canShare = undefined; } catch (e) {} // hands files to other apps
+
+  // ---- links: show the address instead of opening it ---------------------
+  function notice(url) {
+    if (!document.body) return;
+    var old = document.getElementById("rta-offline-notice");
+    if (old) old.remove();
+    var d = document.createElement("div");
+    d.id = "rta-offline-notice";
+    d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100000;max-width:min(92vw,640px);" +
+      "background:#1B2A4A;color:#fff;padding:12px 16px;border-radius:8px;font:600 13px/1.4 Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+    d.appendChild(document.createTextNode("Offline build \u2014 external links are disabled. Address: "));
+    var code = document.createElement("span");
+    code.style.cssText = "font-family:monospace;word-break:break-all;user-select:all";
+    code.textContent = url;
+    d.appendChild(code);
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  function onLink(e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (a && isRemote(a.getAttribute("href"))) { e.preventDefault(); e.stopPropagation(); notice(a.href); }
+  }
+  document.addEventListener("click", onLink, true);
+  document.addEventListener("auxclick", onLink, true);
+  var realOpen = window.open;
+  window.open = function (u) {
+    if (u && isRemote(String(u))) { notice(String(u)); return null; }
+    return realOpen.apply(window, arguments); // "" / about:blank print and report windows stay local
+  };
+  document.addEventListener("submit", function (e) { e.preventDefault(); }, true); // no form ever posts anywhere
 
   /*
     Word export. The app builds its full Word report as Word-flavoured HTML

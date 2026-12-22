@@ -1494,7 +1494,7 @@ function RiskCommentsPanel({riskId,comments,onAdd,onRemove,colSpan}){
   );
 }
 
-const VERSION="2.072";
+const VERSION="2.073";
 function App(){
   const[tab,setTab]=useState("context");
   const[registerSeverityFilter,setRegisterSeverityFilter]=useState(null);
@@ -1649,7 +1649,7 @@ function App(){
   const[threatLevel,setThreatLevel]=useState(null);
   const[mlInfo,setMlInfo]=useState(null); // Martyn's Law status from /api/martyns-law
   const[autoSaveEnabled,setAutoSaveEnabled]=useState(false);
-  const[ghConfig,setGhConfig]=useState({token:"",repo:"",owner:"",enabled:true});
+  const[ghConfig,setGhConfig]=useState({token:"",repo:"",owner:"",enabled:!window.__RTA_OFFLINE__});
   const[ghBrowser,setGhBrowser]=useState({open:false,files:[],loading:false,path:"projects"});
   const[treatDBSync,setTreatDBSync]=useState({status:"idle",lastSaved:null,lastLoaded:null});
   const[threatLibSync,setThreatLibSync]=useState({status:"idle",lastSaved:null,lastLoaded:null});
@@ -1735,7 +1735,7 @@ function App(){
         }
       }catch(e){continue}
     }
-    setThreatLevel(prev=>prev||{level:"SEVERE",color:levelColors["SEVERE"],desc:levelDescs["SEVERE"],fetched:new Date().toLocaleDateString(),source:"Cached — verify at MI5.gov.uk",live:false});
+    setThreatLevel(prev=>prev||{level:"SEVERE",color:levelColors["SEVERE"],desc:levelDescs["SEVERE"],fetched:new Date().toLocaleDateString(),source:(window.__RTA_OFFLINE__?"Offline build \u2014 not live. Confirm at mi5.gov.uk":"Cached — verify at MI5.gov.uk"),live:false});
   };
   useEffect(()=>{
     fetchThreatLevel();
@@ -2056,7 +2056,7 @@ function App(){
       if(d){try{var p=JSON.parse(d);if(p.ctx)setCtx(p.ctx);if(p.assets&&p.assets.length>0)setAssets(p.assets);else setAssets(defs.DEF_ASSETS.map(function(a){return{...a}}));
       if(p.threats&&p.threats.length>0){var loadedAssetIds=new Set((p.assets||[]).map(function(a){return a.id}));setThreats(p.threats.map(function(t){return t.targets?{...t,targets:t.targets.filter(function(tid){return loadedAssetIds.has(tid)})}:t;}))}else setThreats(defs.DEF_THREATS.map(function(t){return{...t}}));
       if(p.vs)setVs(p.vs);if(p.is_)setIs(p.is_);if(p.cd)setCd(p.cd);if(p.tx)setTx(p.tx);if(p.rs)setRs(p.rs);if(p.acc)setAcc(p.acc);
-      if(p.meetings)setMeetings(p.meetings);if(p.pois)setPois(p.pois);if(p.activeAssetPreset)setActiveAssetPreset(p.activeAssetPreset);if(p.activeThreatPreset)setActiveThreatPreset(p.activeThreatPreset);if(p.assetsLocked)setAssetsLocked(p.assetsLocked);if(p.threatsLocked)setThreatsLocked(p.threatsLocked);if(p.critDescs)setCritDescs(p.critDescs);if(p.scales)setScales(function(){var merged={...defaultScales};Object.keys(p.scales).forEach(function(k){if(p.scales[k])merged[k]=p.scales[k]});return merged}());if(p.areaCriteria)setAreaCriteria(p.areaCriteria);if(p.areaAnalysis)setAreaAnalysis(p.areaAnalysis);if(p.chargeWeights)setChargeWeights(p.chargeWeights);if(p.ghConfig)setGhConfig(p.ghConfig);if(p.treatmentMeasures)setTreatmentMeasures(p.treatmentMeasures);if(p.measureMeta)setMeasureMeta(p.measureMeta);if(p.residualJustifications)setResidualJustifications(p.residualJustifications);if(p.treatOptional)setTreatOptional(p.treatOptional);
+      if(p.meetings)setMeetings(p.meetings);if(p.pois)setPois(p.pois);if(p.activeAssetPreset)setActiveAssetPreset(p.activeAssetPreset);if(p.activeThreatPreset)setActiveThreatPreset(p.activeThreatPreset);if(p.assetsLocked)setAssetsLocked(p.assetsLocked);if(p.threatsLocked)setThreatsLocked(p.threatsLocked);if(p.critDescs)setCritDescs(p.critDescs);if(p.scales)setScales(function(){var merged={...defaultScales};Object.keys(p.scales).forEach(function(k){if(p.scales[k])merged[k]=p.scales[k]});return merged}());if(p.areaCriteria)setAreaCriteria(p.areaCriteria);if(p.areaAnalysis)setAreaAnalysis(p.areaAnalysis);if(p.chargeWeights)setChargeWeights(p.chargeWeights);if(p.ghConfig&&!window.__RTA_OFFLINE__)setGhConfig(p.ghConfig);if(p.treatmentMeasures)setTreatmentMeasures(p.treatmentMeasures);if(p.measureMeta)setMeasureMeta(p.measureMeta);if(p.residualJustifications)setResidualJustifications(p.residualJustifications);if(p.treatOptional)setTreatOptional(p.treatOptional);
       if(p.threatDB&&Array.isArray(p.threatDB)&&p.threatDB.length>0)setThreatDB(migrateLinkedAssets(p.threatDB,defs.ASSET_PRESETS));else setThreatDB(migrateLinkedAssets(defs.DEFAULT_THREAT_DB,defs.ASSET_PRESETS));
       if(p.treatmentDB&&Array.isArray(p.treatmentDB)&&p.treatmentDB.length>0)setTreatmentDB(p.treatmentDB);else setTreatmentDB(defs.DEFAULT_TREATMENT_DB);
       if(p.assetPresetsDB&&typeof p.assetPresetsDB==="object"&&!Array.isArray(p.assetPresetsDB)&&Object.keys(p.assetPresetsDB).length>0)setAssetPresetsDB(p.assetPresetsDB);else setAssetPresetsDB(defs.ASSET_PRESETS);
@@ -5140,7 +5140,7 @@ IMPORTANT: Respond ONLY with a JSON object (no markdown, no backticks, no explan
                   setTimeout(function(){try{
                     var map=L.map(el).setView([crimeData.lat,crimeData.lng],15);
                     crimeMapRef.current=map;
-                    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"\u00a9 OSM",maxZoom:18,crossOrigin:"anonymous"}).addTo(map);
+                    L.tileLayer(window.__RTA_OFFLINE__?"data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:window.__RTA_OFFLINE__?"Offline build \u2014 no map tiles":"\u00a9 OSM",maxZoom:18,crossOrigin:"anonymous"}).addTo(map);
                     var pinPos=siteMarkerPosRef.current||[crimeData.lat,crimeData.lng];
                     var siteMarker=L.marker(pinPos,{draggable:true}).addTo(map).bindPopup("<b>Site</b><br/>"+(ctx.address||"")+"<br/>"+(ctx.postcode||"")+(siteMarkerPosRef.current?"<br/><i style='font-size:10px;color:#64748b'>Moved to "+pinPos[0].toFixed(5)+", "+pinPos[1].toFixed(5)+"</i>":"")+"<br/><i style='font-size:10px;color:#64748b'>Drag pin to reposition</i>");
                     siteMarker.on("dragend",function(){var p=siteMarker.getLatLng();siteMarkerPosRef.current=[p.lat,p.lng];siteMarker.setPopupContent("<b>Site</b><br/>"+(ctx.address||"")+"<br/>"+(ctx.postcode||"")+"<br/><i style='font-size:10px;color:#64748b'>Moved to "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)+"</i><br/><i style='font-size:10px;color:#64748b'>Drag pin to reposition</i>");showToast("Site marker repositioned")});
@@ -9216,7 +9216,11 @@ IMPORTANT: Respond ONLY with a JSON object (no markdown, no backticks, no explan
         ),
 
         // Back-ups
-        React.createElement("div",{className:"card",style:{padding:24,marginBottom:16}},
+        window.__RTA_OFFLINE__&&React.createElement("div",{className:"card",style:{padding:24,marginBottom:16}},
+          React.createElement("h3",{className:"text-sm font-bold text-slate mb-3",style:{letterSpacing:1}},"BACK-UPS"),
+          React.createElement("p",{style:{fontSize:12,color:"#475569",margin:0}},"This is the offline build: nothing is sent over the network, so GitHub back-up is disabled. Your work is kept in this browser and in the JSON files you save. Use Save to download a copy.")
+        ),
+        React.createElement("div",{className:"card",style:{padding:24,marginBottom:16,display:window.__RTA_OFFLINE__?"none":undefined}},
           React.createElement("h3",{className:"text-sm font-bold text-slate mb-3",style:{letterSpacing:1}},"BACK-UPS"),
           React.createElement("p",{style:{fontSize:12,color:"#64748b",marginBottom:12}},"Back-up saves are stored under /projects/[ProjectName]/ in a GitHub repository. Saving is only allowed to a PRIVATE repository \u2014 it is refused if the repository is public or its visibility cannot be confirmed. Loading/browsing back-ups from a public repository works for all users without a token. A token is only required to save/write back-ups."),
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},
