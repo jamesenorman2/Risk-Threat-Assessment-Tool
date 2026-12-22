@@ -4,6 +4,34 @@ All notable changes to the Risk & Threat Assessment Tool are recorded here.
 
 ---
 
+## v2.072 — 2026-12-22
+
+**Audit fixes: data integrity, risk engine, save safety, contrast**
+- **Fixed: deleting a threat left its scores behind and the next new threat inherited
+  them.** Delete now removes vulnerability, impact, controls, treatment, residual,
+  ALARP text, measures and POI links; new threat ids never collide with leftover data
+- **Fixed: Quick-fill threat presets crashed** on the tiered preset format; they now load
+  the Recommended tier and re-key measures, justifications and comments so nothing
+  attaches to the wrong threat. Clear All now clears all threat-keyed data
+- Suggested-threat ids are sequential (were floating-point)
+- One shared risk engine (`computeRiskCore`) now serves the live register and the
+  assessment compare; the maths is unchanged
+- Residual rating higher than inherent is flagged on the register and in the pre-export check
+- Failed browser saves are reported (banner + toast) instead of showing "Auto-saved";
+  leaving the page while unsaved is warned; persistent storage is requested;
+  a failed reference-library load is announced
+- New "Apply one measure to many threats" panel on Treatments & Residual Risk
+- Add-threat list stays open so several threats can be added in a row
+- Contrast: High rating colour now 5.1:1 (was 4.3:1); grey hint text 4.8:1 (was 2.6:1);
+  smallest UI text raised from 8px to 10px; visible keyboard focus on all controls;
+  delete buttons labelled for screen readers
+- Fixed "undefined threats" on the setup wizard cards
+- Existing Controls tab now says what controls do and do not affect
+- Threat names are HTML-escaped in all copy-to-Word tables
+- Tests: shared CDN stub (tests run without internet), new regression spec; 24/24 pass
+
+---
+
 ## v2.071 — 2026-11-26
 
 **Offline build now versioned automatically**

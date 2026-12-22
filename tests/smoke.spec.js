@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+require("./cdn-stub").install(test);
 
 // Mirrors SENTINEL_NAV in index.html. If a tab is renamed/added/removed there,
 // update this list too — that's the point of the test catching drift.

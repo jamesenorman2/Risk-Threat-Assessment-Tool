@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+require("./cdn-stub").install(test);
 const baseline = require("../api/_martyns-law-data.js");
 const { compare, parseFeed, runChecks } = require("../api/_martyns-law-check.js");
 

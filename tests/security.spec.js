@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+require("./cdn-stub").install(test);
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
