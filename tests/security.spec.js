@@ -74,62 +74,26 @@ test("an assessment file carrying script cannot execute in the print window", as
   fs.rmSync(file, { force: true });
 });
 
-// ── Client data is only ever backed up to a PRIVATE repository ───────────
+// ── Client data is never uploaded anywhere ───────────────────────────────
 
-async function configureBackups(page) {
+test("the online app has no cloud back-up: no GitHub requests, no token kept", async ({ page }) => {
+  const gh = [];
+  await page.route("https://api.github.com/**", (route) => { gh.push(route.request().method() + " " + route.request().url()); return route.abort(); });
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("seeded")) {
+      localStorage.setItem("sra-rta-data", JSON.stringify({ ctx: { project: "NoCloud" }, assets: [], threats: [], ghConfig: { token: "ghp_old_token", repo: "r", owner: "o", enabled: true } }));
+      localStorage.setItem("seeded", "1");
+    }
+  });
   await page.goto("/");
   await expect(page.locator(".sentinel-sidebar")).toBeVisible();
   await page.locator("button.sni", { hasText: "Settings" }).click();
-  await page.getByPlaceholder("e.g. your-username or org-name").fill("someone");
-  await page.getByPlaceholder("e.g. sra-assessments").fill("some-repo");
-  await page.getByPlaceholder(/ghp_xxxx/).fill("ghp_testtoken_not_real");
-}
-
-async function mockGitHub(page, { isPrivate }) {
-  const writes = [];
-  await page.route("https://api.github.com/**", async (route) => {
-    const req = route.request();
-    const url = new URL(req.url());
-    if (req.method() === "PUT") {
-      writes.push(url.pathname);
-      return route.fulfill({ status: 201, contentType: "application/json", body: "{}" });
-    }
-    if (url.pathname === "/repos/someone/some-repo") {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ full_name: "someone/some-repo", private: isPrivate }),
-      });
-    }
-    return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
-  });
-  return writes;
-}
-
-test("back-up to a PUBLIC repository is blocked and nothing is uploaded", async ({ page }) => {
-  const writes = await mockGitHub(page, { isPrivate: false });
-  await configureBackups(page);
+  await expect(page.getByText(/Cloud back-up is switched off/)).toBeVisible();
+  await expect(page.getByPlaceholder(/ghp_xxxx/)).toBeHidden();
   await page.locator("button.stb-btn-primary", { hasText: "Save" }).click();
-  await expect(page.getByText(/Back-up blocked/)).toBeVisible();
-  expect(writes).toEqual([]);
-});
-
-test("back-up to a PRIVATE repository is allowed", async ({ page }) => {
-  const writes = await mockGitHub(page, { isPrivate: true });
-  await configureBackups(page);
-  await page.locator("button.stb-btn-primary", { hasText: "Save" }).click();
-  await expect.poll(() => writes.length, { timeout: 10000 }).toBeGreaterThan(0);
-  expect(writes[0]).toContain("/repos/someone/some-repo/contents/projects/");
-});
-
-test("back-up fails closed when the repository's visibility cannot be confirmed", async ({ page }) => {
-  const writes = [];
-  await page.route("https://api.github.com/**", (route) => {
-    if (route.request().method() === "PUT") writes.push(route.request().url());
-    return route.abort(); // GitHub unreachable
-  });
-  await configureBackups(page);
-  await page.locator("button.stb-btn-primary", { hasText: "Save" }).click();
-  await expect(page.getByText(/Back-up blocked/)).toBeVisible();
-  expect(writes).toEqual([]);
+  await page.waitForTimeout(1500);
+  expect(gh).toEqual([]);
+  // an old token in a previous autosave is not reloaded and is dropped on the next save
+  const stored = await page.evaluate(() => Object.keys(localStorage).map((k) => localStorage.getItem(k)).join("\n"));
+  expect(stored).not.toContain("ghp_old_token");
 });

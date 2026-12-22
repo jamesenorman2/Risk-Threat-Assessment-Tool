@@ -1494,7 +1494,10 @@ function RiskCommentsPanel({riskId,comments,onAdd,onRemove,colSpan}){
   );
 }
 
-const VERSION="2.073";
+const VERSION="2.074";
+// Client data stays in the browser and in JSON files the user saves. Nothing is uploaded to GitHub or any other
+// store, and the GitHub token is never kept. Set false only for a deliberate private-repo back-up deployment.
+const NO_CLOUD=true;
 function App(){
   const[tab,setTab]=useState("context");
   const[registerSeverityFilter,setRegisterSeverityFilter]=useState(null);
@@ -1649,7 +1652,7 @@ function App(){
   const[threatLevel,setThreatLevel]=useState(null);
   const[mlInfo,setMlInfo]=useState(null); // Martyn's Law status from /api/martyns-law
   const[autoSaveEnabled,setAutoSaveEnabled]=useState(false);
-  const[ghConfig,setGhConfig]=useState({token:"",repo:"",owner:"",enabled:!window.__RTA_OFFLINE__});
+  const[ghConfig,setGhConfig]=useState({token:"",repo:"",owner:"",enabled:false});
   const[ghBrowser,setGhBrowser]=useState({open:false,files:[],loading:false,path:"projects"});
   const[treatDBSync,setTreatDBSync]=useState({status:"idle",lastSaved:null,lastLoaded:null});
   const[threatLibSync,setThreatLibSync]=useState({status:"idle",lastSaved:null,lastLoaded:null});
@@ -1966,7 +1969,7 @@ function App(){
       var fresh="a"+Date.now();localStorage.setItem("sra-rta-active",fresh);return fresh;
     }catch(e){return "a"+Date.now()}
   });
-  const buildSnapshot=()=>({ctx,assets,threats,vs,is_,cd,tx,rs,acc,meetings,pois,activeAssetPreset,activeThreatPreset,assetsLocked,threatsLocked,critDescs,scales,areaCriteria,areaAnalysis,chargeWeights,ghConfig,treatmentMeasures,measureMeta,residualJustifications,treatOptional,threatDB,treatmentDB,assetPresetsDB,threatPresetsDB,sbdCompliance,treatCategoryScope,riskComments,sectionReview,crimeSnapshot:buildCrimeSnapshot()});
+  const buildSnapshot=()=>({ctx,assets,threats,vs,is_,cd,tx,rs,acc,meetings,pois,activeAssetPreset,activeThreatPreset,assetsLocked,threatsLocked,critDescs,scales,areaCriteria,areaAnalysis,chargeWeights,treatmentMeasures,measureMeta,residualJustifications,treatOptional,threatDB,treatmentDB,assetPresetsDB,threatPresetsDB,sbdCompliance,treatCategoryScope,riskComments,sectionReview,crimeSnapshot:buildCrimeSnapshot()});
 
   // ── Undo/redo (Ctrl+Z / Ctrl+Y) ────────────────────────────────────
   // Tracks the working-assessment fields a stray click can wipe out (the
@@ -2056,7 +2059,7 @@ function App(){
       if(d){try{var p=JSON.parse(d);if(p.ctx)setCtx(p.ctx);if(p.assets&&p.assets.length>0)setAssets(p.assets);else setAssets(defs.DEF_ASSETS.map(function(a){return{...a}}));
       if(p.threats&&p.threats.length>0){var loadedAssetIds=new Set((p.assets||[]).map(function(a){return a.id}));setThreats(p.threats.map(function(t){return t.targets?{...t,targets:t.targets.filter(function(tid){return loadedAssetIds.has(tid)})}:t;}))}else setThreats(defs.DEF_THREATS.map(function(t){return{...t}}));
       if(p.vs)setVs(p.vs);if(p.is_)setIs(p.is_);if(p.cd)setCd(p.cd);if(p.tx)setTx(p.tx);if(p.rs)setRs(p.rs);if(p.acc)setAcc(p.acc);
-      if(p.meetings)setMeetings(p.meetings);if(p.pois)setPois(p.pois);if(p.activeAssetPreset)setActiveAssetPreset(p.activeAssetPreset);if(p.activeThreatPreset)setActiveThreatPreset(p.activeThreatPreset);if(p.assetsLocked)setAssetsLocked(p.assetsLocked);if(p.threatsLocked)setThreatsLocked(p.threatsLocked);if(p.critDescs)setCritDescs(p.critDescs);if(p.scales)setScales(function(){var merged={...defaultScales};Object.keys(p.scales).forEach(function(k){if(p.scales[k])merged[k]=p.scales[k]});return merged}());if(p.areaCriteria)setAreaCriteria(p.areaCriteria);if(p.areaAnalysis)setAreaAnalysis(p.areaAnalysis);if(p.chargeWeights)setChargeWeights(p.chargeWeights);if(p.ghConfig&&!window.__RTA_OFFLINE__)setGhConfig(p.ghConfig);if(p.treatmentMeasures)setTreatmentMeasures(p.treatmentMeasures);if(p.measureMeta)setMeasureMeta(p.measureMeta);if(p.residualJustifications)setResidualJustifications(p.residualJustifications);if(p.treatOptional)setTreatOptional(p.treatOptional);
+      if(p.meetings)setMeetings(p.meetings);if(p.pois)setPois(p.pois);if(p.activeAssetPreset)setActiveAssetPreset(p.activeAssetPreset);if(p.activeThreatPreset)setActiveThreatPreset(p.activeThreatPreset);if(p.assetsLocked)setAssetsLocked(p.assetsLocked);if(p.threatsLocked)setThreatsLocked(p.threatsLocked);if(p.critDescs)setCritDescs(p.critDescs);if(p.scales)setScales(function(){var merged={...defaultScales};Object.keys(p.scales).forEach(function(k){if(p.scales[k])merged[k]=p.scales[k]});return merged}());if(p.areaCriteria)setAreaCriteria(p.areaCriteria);if(p.areaAnalysis)setAreaAnalysis(p.areaAnalysis);if(p.chargeWeights)setChargeWeights(p.chargeWeights);if(p.treatmentMeasures)setTreatmentMeasures(p.treatmentMeasures);if(p.measureMeta)setMeasureMeta(p.measureMeta);if(p.residualJustifications)setResidualJustifications(p.residualJustifications);if(p.treatOptional)setTreatOptional(p.treatOptional);
       if(p.threatDB&&Array.isArray(p.threatDB)&&p.threatDB.length>0)setThreatDB(migrateLinkedAssets(p.threatDB,defs.ASSET_PRESETS));else setThreatDB(migrateLinkedAssets(defs.DEFAULT_THREAT_DB,defs.ASSET_PRESETS));
       if(p.treatmentDB&&Array.isArray(p.treatmentDB)&&p.treatmentDB.length>0)setTreatmentDB(p.treatmentDB);else setTreatmentDB(defs.DEFAULT_TREATMENT_DB);
       if(p.assetPresetsDB&&typeof p.assetPresetsDB==="object"&&!Array.isArray(p.assetPresetsDB)&&Object.keys(p.assetPresetsDB).length>0)setAssetPresetsDB(p.assetPresetsDB);else setAssetPresetsDB(defs.ASSET_PRESETS);
@@ -2089,7 +2092,7 @@ function App(){
       }
     },500);
     return()=>clearTimeout(timer);
-  },[activeAsmId,ctx,assets,threats,vs,is_,cd,tx,rs,acc,meetings,pois,activeAssetPreset,activeThreatPreset,assetsLocked,threatsLocked,critDescs,scales,areaCriteria,areaAnalysis,chargeWeights,ghConfig,treatmentMeasures,measureMeta,residualJustifications,treatOptional,threatDB,treatmentDB,assetPresetsDB,threatPresetsDB,sbdCompliance,treatCategoryScope,riskComments,sectionReview,crimeData,crimeSnapshotMeta]);
+  },[activeAsmId,ctx,assets,threats,vs,is_,cd,tx,rs,acc,meetings,pois,activeAssetPreset,activeThreatPreset,assetsLocked,threatsLocked,critDescs,scales,areaCriteria,areaAnalysis,chargeWeights,treatmentMeasures,measureMeta,residualJustifications,treatOptional,threatDB,treatmentDB,assetPresetsDB,threatPresetsDB,sbdCompliance,treatCategoryScope,riskComments,sectionReview,crimeData,crimeSnapshotMeta]);
 
   // Warn before leaving the page while the browser copy is not being saved
   useEffect(()=>{
@@ -2244,6 +2247,7 @@ function App(){
     return false;
   };
   const saveToGitHub=async(jsonData,filename)=>{
+    if(NO_CLOUD)return;
     if(!ghConfig.enabled||!ghConfig.token||!ghConfig.repo||!ghConfig.owner)return;
     if(!(await ghRepoIsPrivate())){showToast("Back-up blocked \u2014 the GitHub repository must be private. Client data is never sent to a public repository.");return}
     try{
@@ -2374,6 +2378,7 @@ function App(){
 
 
   const loadFromGitHubBrowse=async()=>{
+    if(NO_CLOUD){showToast("Cloud back-up is disabled \u2014 client data stays in this browser and your saved JSON files");return}
     if(!ghConfig.repo||!ghConfig.owner){showToast("Set repository owner and name in Settings first");return}
     setGhBrowser({open:true,files:[],loading:true,path:"projects"});
     try{
@@ -2685,25 +2690,40 @@ function App(){
       if(cs.maxHeight!=="none"&&cs.maxHeight!=="")st.maxHeight="none";
     }
     void clone.offsetHeight;
-    var captureH=Math.min(clone.scrollHeight+400,5000);
+    var captureH=clone.scrollHeight+40;
     var captureW=Math.max(clone.scrollWidth,el.offsetWidth)+40;
-    var SCALE=2;
+    // Browsers cap canvas size (~16k px per side, ~268M px area). Pick the sharpest scale that fits
+    // instead of truncating tall screens at a fixed height.
+    var SCALE=Math.min(2,15000/captureH,15000/captureW,Math.sqrt(250000000/(captureH*captureW)));
+    SCALE=Math.max(0.5,Math.floor(SCALE*100)/100);
     html2canvas(clone,{useCORS:true,scale:SCALE,backgroundColor:"#fff",logging:false,width:captureW,height:captureH,windowWidth:captureW+40,scrollX:0,scrollY:0}).then(function(canvas){
       document.body.removeChild(clone);
-      // Trim bottom whitespace
-      var trimH=canvas.height;
+      // Trim bottom whitespace and detect an empty capture
+      var trimH=canvas.height,inked=false;
       var ctx2=canvas.getContext("2d");
-      outer:for(var y=canvas.height-40;y>0;y-=40){
-        var chunk=ctx2.getImageData(0,y,canvas.width,40).data;
-        for(var p=0;p<chunk.length;p+=4){if(chunk[p]<252||chunk[p+1]<252||chunk[p+2]<252){trimH=y+40;break outer;}}
+      outer:for(var y=canvas.height-40;y>=0;y-=40){
+        var chunk=ctx2.getImageData(0,y,canvas.width,Math.min(40,canvas.height-y)).data;
+        for(var p=0;p<chunk.length;p+=4){if(chunk[p]<252||chunk[p+1]<252||chunk[p+2]<252){trimH=y+40;inked=true;break outer;}}
       }
+      if(!inked){showToast("Capture came out blank \u2014 nothing was copied. Try again or use Copy to Word.");return}
       trimH=Math.min(trimH+80,canvas.height);
       var trimmed=document.createElement("canvas");trimmed.width=canvas.width;trimmed.height=trimH;
       trimmed.getContext("2d").drawImage(canvas,0,0);
-      // Always copy as single image to clipboard — Word handles page breaks automatically
+      var fileBase=((toastMsg||"capture").split(" captured")[0].split(" \u2014")[0]||"capture").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"capture";
+      var download=function(blob){
+        var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileBase+".png";
+        document.body.appendChild(a);a.click();document.body.removeChild(a);
+        setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+        showToast("Clipboard unavailable \u2014 saved "+fileBase+".png to your downloads. Insert it into Word.");
+      };
       trimmed.toBlob(function(blob){
-        try{navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){showToast(toastMsg||"Captured \u2014 paste into Word (Ctrl+V)")})}
-        catch(e2){var url=trimmed.toDataURL("image/png");var win=window.open("");win.document.write("<p style='font-family:sans-serif;padding:16px'>Right-click image \u2192 Save As \u2192 insert into Word.</p><img src='"+url+"' style='max-width:100%'/>")}
+        if(!blob){showToast("Capture failed (image too large for this browser) \u2014 use Copy to Word");return}
+        var done=false;
+        try{
+          navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){showToast(toastMsg||"Captured \u2014 paste into Word (Ctrl+V)")},function(){download(blob)});
+          done=true;
+        }catch(e2){}
+        if(!done)download(blob);
       },"image/png");
     }).catch(function(){try{document.body.removeChild(clone)}catch(e){}showToast("Capture failed")});
   };
@@ -6169,7 +6189,7 @@ IMPORTANT: Respond ONLY with a JSON object (no markdown, no backticks, no explan
         ),
         cThreats.filter(t=>t.n).map((t,i)=>{
           const im=is_[t.id]||{};const r=cRisks.find(r=>r.id===t.id)||{};
-          return React.createElement("div",{key:t.id,className:"card","data-capture-hide":"1"},
+          return React.createElement("div",{key:t.id,className:"card"},
             React.createElement("div",{className:"card-header"},
               React.createElement("div",null,
                 React.createElement("span",{className:"text-xs font-mono mr-2",style:{color:"#7c3aed",fontWeight:700}},"T"+(i+1)),
@@ -9216,11 +9236,11 @@ IMPORTANT: Respond ONLY with a JSON object (no markdown, no backticks, no explan
         ),
 
         // Back-ups
-        window.__RTA_OFFLINE__&&React.createElement("div",{className:"card",style:{padding:24,marginBottom:16}},
+        (window.__RTA_OFFLINE__||NO_CLOUD)&&React.createElement("div",{className:"card",style:{padding:24,marginBottom:16}},
           React.createElement("h3",{className:"text-sm font-bold text-slate mb-3",style:{letterSpacing:1}},"BACK-UPS"),
-          React.createElement("p",{style:{fontSize:12,color:"#475569",margin:0}},"This is the offline build: nothing is sent over the network, so GitHub back-up is disabled. Your work is kept in this browser and in the JSON files you save. Use Save to download a copy.")
+          React.createElement("p",{style:{fontSize:12,color:"#475569",margin:0}},(window.__RTA_OFFLINE__?"This is the offline build: nothing is sent over the network, so GitHub back-up is disabled. ":"Cloud back-up is switched off: client data is never uploaded to GitHub or any server store. ")+"Your work is kept in this browser and in the JSON files you save. Use Save to download a copy.")
         ),
-        React.createElement("div",{className:"card",style:{padding:24,marginBottom:16,display:window.__RTA_OFFLINE__?"none":undefined}},
+        React.createElement("div",{className:"card",style:{padding:24,marginBottom:16,display:(window.__RTA_OFFLINE__||NO_CLOUD)?"none":undefined}},
           React.createElement("h3",{className:"text-sm font-bold text-slate mb-3",style:{letterSpacing:1}},"BACK-UPS"),
           React.createElement("p",{style:{fontSize:12,color:"#64748b",marginBottom:12}},"Back-up saves are stored under /projects/[ProjectName]/ in a GitHub repository. Saving is only allowed to a PRIVATE repository \u2014 it is refused if the repository is public or its visibility cannot be confirmed. Loading/browsing back-ups from a public repository works for all users without a token. A token is only required to save/write back-ups."),
           React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},

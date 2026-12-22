@@ -4,6 +4,24 @@ All notable changes to the Risk & Threat Assessment Tool are recorded here.
 
 ---
 
+## v2.074 — 2026-12-22
+
+**Screen capture fixed**
+- Impact (and any screen whose cards were flagged "hide when capturing") produced a blank white
+  image while still saying "captured" — the cards are now part of the capture
+- A blank result is detected and reported instead of being copied
+- The 5000 px height cut-off is gone: the capture scale adapts so a tall screen is whole
+- If the clipboard is refused, the image downloads as a PNG instead of opening a pop-up
+
+**No client data stored online**
+- GitHub back-up of assessments is switched off (`NO_CLOUD`): nothing is uploaded, the browse/load
+  path is inert, and the Settings card is replaced by a note
+- The GitHub token is no longer kept in the browser autosave; an old one is dropped on next save
+- Work lives in the browser and in the JSON files the user saves. Word export via `/api/report`
+  is rendered in memory and not kept
+
+---
+
 ## v2.073 — 2026-12-22
 
 **Offline build is network-proof**
