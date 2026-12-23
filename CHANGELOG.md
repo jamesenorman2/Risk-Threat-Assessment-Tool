@@ -4,6 +4,30 @@ All notable changes to the Risk & Threat Assessment Tool are recorded here.
 
 ---
 
+## v2.075 — 2026-12-23
+
+**Significant Incidents & Plots rebuilt**
+- 55 sourced incidents from January 2020 onwards: 29 in the UK and 26 overseas
+- Filter by incident type (one or several), UK / overseas, classification and start year, plus
+  "relevant to this asset type only" when an asset preset is active. The filter is saved with the
+  assessment, and the filter in force is printed above the table so captures show it
+- Each entry has a classification (terrorism, state-linked / conflict, not terrorism, unconfirmed),
+  a source link, and a warning where proceedings or investigations were still open at last review
+- Sites outside the UK now see the list too, with incidents in their own country first
+- The list shows its last-reviewed date and warns once that is more than six months old
+
+**Corrections to the old list**
+- Southport was dated November 2024; it was 29 July 2024, and it was not declared terrorism
+- Liverpool Women's Hospital was dated September 2021; it was 14 November 2021
+- Removed "School attack attempt, Essex, Sep 2023": no source could be found for it
+- Removed undated or generic rows (trends, unspecified arrests) that were not specific incidents
+
+**Checks**
+- `tests/incidents.spec.js` fails if an entry is before 2020, has an invalid date, type or
+  classification, is duplicated, or has no source link
+
+---
+
 ## v2.074 — 2026-12-22
 
 **Screen capture fixed**

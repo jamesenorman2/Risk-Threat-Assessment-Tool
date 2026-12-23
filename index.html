@@ -714,6 +714,206 @@ function TermTip({k,goMethodology}){
 }
 
 // ── Sentinel navigation structure ──────────────────────────────────
+// ============================================================
+// SIGNIFICANT INCIDENTS (2020 onwards) — UK and overseas
+// Every entry needs a public source. tests/incidents.spec.js enforces the rules:
+// date YYYY-MM-DD (or YYYY-MM if the day is not published), 2020 or later, known
+// type / class / relevance values, at least one https source, no duplicates.
+// People are not named. open:true = trial, appeal, sentence or investigation was
+// still outstanding at the last review, so re-check before citing.
+// When entries are added or re-checked, move INCIDENTS_REVIEWED on.
+// ============================================================
+const INCIDENTS_REVIEWED="2026-12-23";
+const INCIDENT_TYPES=["Bladed weapon","Vehicle as a weapon","Firearms","Explosive / IED","Arson / incendiary","Drone / missile","Cyber","Sabotage","Protest / disorder"];
+const INCIDENT_CLASSES={
+  terrorism:{label:"Terrorism",color:"#b91c1c",bg:"#fef2f2",tip:"Declared, prosecuted or officially attributed as terrorism"},
+  state:{label:"State-linked / conflict",color:"#6d28d9",bg:"#f5f3ff",tip:"Attributed to a state, its proxies or an armed conflict"},
+  criminal:{label:"Not terrorism",color:"#475569",bg:"#f1f5f9",tip:"Criminal, protest or public-order incident, included for its security lessons"},
+  unconfirmed:{label:"Unconfirmed",color:"#92400e",bg:"#fffbeb",tip:"Motive or attribution not established, or not formally declared"}
+};
+const INCIDENT_DB=[
+  // ---- United Kingdom ----
+  {date:"2026-04-29",types:["Bladed weapon"],cls:"terrorism",open:true,country:"United Kingdom",loc:"Golders Green, London",lat:51.5724,lng:-0.1940,inc:"Golders Green stabbings",det:"Two Jewish men, aged 76 and 34, were stabbed in the street. Police formally declared a terrorist incident. A man was charged with attempted murder.",rel:["Residential","Commercial","Masterplan"],src:[["Counter Terrorism Policing","https://www.counterterrorism.police.uk/news/declaration-of-a-terrorist-incident-in-golders-green-london/"],["CPS","https://www.cps.gov.uk/cps/news/man-charged-attempted-murders-after-double-stabbing-golders-green"]]},
+  {date:"2026-04-25",types:["Explosive / IED"],cls:"terrorism",open:true,country:"United Kingdom",loc:"Dunmurry, Belfast",lat:54.5510,lng:-6.0050,inc:"Dunmurry police station car bomb",det:"A delivery driver's car was hijacked, loaded with a gas-cylinder device and driven to the police station, where it exploded during evacuation. Police treated it as attempted murder and believe the New IRA was responsible. A similar proxy device at Lurgan station in March 2026 did not explode.",rel:["Government","Transport","Residential"],src:[["PSNI","https://www.psni.police.uk/latest-news/detectives-revisit-scene-dunmurry-police-station-attack"],["Irish Times","https://www.irishtimes.com/ireland/2026/04/26/security-alert-in-dunmurry-after-car-explosion-outside-northern-ireland-police-station/"]]},
+  {date:"2026-03-23",types:["Arson / incendiary"],cls:"unconfirmed",open:true,country:"United Kingdom",loc:"Golders Green, London",lat:51.5724,lng:-0.1940,inc:"Hatzola ambulance arson",det:"Four ambulances run by a Jewish charity were destroyed, with damage of about £1m. Counter-terrorism police led the investigation. Four men pleaded guilty in August 2026; sentencing is expected in 2027.",rel:["Hospital","Residential","Commercial"],src:[["Metropolitan Police","https://news.met.police.uk/news/four-plead-guilty-to-golders-green-ambulance-arson-attack-512290"]]},
+  {date:"2025-11-01",types:["Bladed weapon"],cls:"criminal",open:true,country:"United Kingdom",loc:"Huntingdon, Cambridgeshire",lat:52.3286,lng:-0.1921,inc:"Huntingdon train stabbings",det:"Passengers were stabbed on a moving train, which made an unscheduled stop at Huntingdon. Police said it was not terrorism. The attacker was convicted in November 2026 of 14 counts of attempted murder, covering this and linked attacks.",rel:["Transport"],src:[["CPS","https://www.cps.gov.uk/node/30632"]]},
+  {date:"2025-10-02",types:["Vehicle as a weapon","Bladed weapon"],cls:"terrorism",open:true,country:"United Kingdom",loc:"Crumpsall, Manchester",lat:53.5137,lng:-2.2486,inc:"Heaton Park synagogue attack",det:"A car was driven at people outside the synagogue on Yom Kippur, followed by a knife attack. Two worshippers died, one of them struck by a police bullet, and three were seriously injured. The attacker, who wore a fake suicide belt, was shot dead. Declared a terrorist incident; a public inquiry was announced in October 2026.",rel:["Residential","Commercial","Masterplan"],src:[["Counter Terrorism Policing","https://www.counterterrorism.police.uk/news/manchester-attack-2025/"],["ITV News","https://www.itv.com/news/granada/2026-10-12/public-inquiry-announced-to-examine-manchester-synagogue-attack-deaths"]]},
+  {date:"2025-09-19",types:["Cyber"],cls:"criminal",open:true,country:"United Kingdom",also:["Belgium","Germany","Ireland"],loc:"Heathrow and European airports",lat:51.4700,lng:-0.4543,inc:"Airport check-in ransomware attack",det:"Ransomware at a check-in software supplier disrupted Heathrow, Brussels, Berlin and Dublin airports. Shows how one supplier failure can affect many sites at once. One man was arrested and bailed.",rel:["Transport","Datacentre"],src:[["Computer Weekly","https://www.computerweekly.com/news/366631755/NCA-arrests-man-following-cyber-attack-that-disrupted-air-travel"]]},
+  {date:"2025-06-20",types:["Sabotage","Protest / disorder"],cls:"unconfirmed",open:true,country:"United Kingdom",loc:"RAF Brize Norton, Oxfordshire",lat:51.7500,lng:-1.5836,inc:"RAF Brize Norton break-in",det:"Two RAF Voyager aircraft were damaged after intruders entered the airbase. Palestine Action said it was behind the incident and was later proscribed. Five people deny the charges; their trial was listed for January 2027.",rel:["Government","Transport"],src:[["ITV News","https://www.itv.com/news/meridian/2026-01-16/five-people-deny-raf-airbase-palestine-action-attack"]]},
+  {date:"2025-05-26",types:["Vehicle as a weapon"],cls:"criminal",country:"United Kingdom",loc:"Water Street, Liverpool",lat:53.4065,lng:-2.9935,inc:"Liverpool FC parade vehicle attack",det:"A driver who had lost his temper drove into crowds leaving the victory parade; the CPS put the number injured at 134. Police said it was not terrorism. He was jailed for 21 years and six months.",rel:["Masterplan","Transport","Commercial"],src:[["CPS","https://www.cps.gov.uk/node/27959"],["The Star","https://www.thestar.com.my/news/world/2025/05/27/uk-cops-say-liverpool-car-crash-that-left-27-in-hospital-not-terror-related"]]},
+  {date:"2025-04",types:["Cyber"],cls:"criminal",open:true,country:"United Kingdom",loc:"Nationwide",lat:null,lng:null,inc:"M&S, Co-op and Harrods cyber attacks",det:"Three major retailers were targeted between late April and early May 2025, disrupting orders and payments. The National Crime Agency arrested four people aged 17 to 20 in July 2025.",rel:["Commercial","Datacentre"],src:[["National Crime Agency","https://nationalcrimeagency.gov.uk/news/retail-cyber-attacks-nca-arrest-four-for-attacks-on-m-s-co-op-and-harrods"]]},
+  {date:"2025-02",types:["Bladed weapon","Explosive / IED","Arson / incendiary"],cls:"terrorism",plot:true,country:"United Kingdom",loc:"Windsor and Slough, Berkshire",lat:51.4796,lng:-0.6077,inc:"Windsor and Slough attack plot",det:"A man took knives to a Windsor barracks in February 2025 but did not attack, and later set fires near his home in Slough. He planned attacks on soldiers and public places. A CCTV operator who saw him starting a fire led to his arrest. Sentenced in December 2026 to 20 years plus 10 on extended licence.",rel:["Schools/University","Government","Residential","Commercial","Masterplan"],src:[["CPS","https://www.cps.gov.uk/node/30777"],["Sentencing remarks","https://www.judiciary.uk/wp-content/uploads/2026/12/ILYAS-AKHTAR-SENTENCING-REMARKS-16-DECEMBER-2026-003.pdf"]]},
+  {date:"2024-11-20",types:["Drone / missile"],cls:"unconfirmed",open:true,country:"United Kingdom",loc:"RAF Lakenheath, Mildenhall and Feltwell",lat:52.4093,lng:0.5610,inc:"Drone incursions at US-used airbases",det:"Small unidentified drones were seen over and near three airbases in eastern England over several days. A criminal investigation was opened. The US Air Force had not identified who was responsible.",rel:["Government","Transport","Datacentre"],src:[["ABC News (AP)","https://abcnews.go.com/International/wireStory/criminal-investigation-launched-after-drones-spotted-us-air-116285391"]]},
+  {date:"2024-08-06",types:["Sabotage","Protest / disorder"],cls:"terrorism",open:true,country:"United Kingdom",loc:"Filton, near Bristol",lat:51.5400,lng:-2.5700,inc:"Elbit Systems site raid",det:"Palestine Action activists broke into a defence company site and damaged equipment. A jury cleared six defendants of aggravated burglary; four were later convicted of criminal damage at a retrial and jailed in June 2026. The terrorism label comes from the judge's finding of a terrorist connection at sentencing.",rel:["Commercial","Government"],src:[["Sentencing remarks","https://www.judiciary.uk/wp-content/uploads/2026/06/R-v-Charlotte-Head-and-others-sentencing-remarks.pdf"],["Garden Court Chambers","https://gardencourtchambers.co.uk/protesters-cleared-of-elbit-systems-aggravated-burglary/"]]},
+  {date:"2024-08-04",types:["Protest / disorder","Arson / incendiary"],cls:"criminal",country:"United Kingdom",loc:"Manvers, Rotherham",lat:53.5050,lng:-1.3250,inc:"Rotherham asylum hotel riot",det:"About 400 people besieged a hotel housing around 240 asylum seekers, and fires were set against the building. 64 police officers were reported injured. Part of the disorder that followed the Southport attack.",rel:["Hotel","Residential","Government"],src:[["CPS","https://www.cps.gov.uk/node/25517"],["ITV News","https://www.itv.com/news/calendar/2026-07-15/last-person-sentenced-over-2024-migrant-hotel-riot"]]},
+  {date:"2024-07-29",types:["Bladed weapon"],cls:"criminal",country:"United Kingdom",loc:"Southport, Merseyside",lat:53.6475,lng:-3.0053,inc:"Southport dance class attack",det:"Three girls were murdered at a children's dance class, and the attempted murder of eight children and two adults was admitted. Not declared terrorism, though the attacker also admitted having terrorist material and making ricin. Minimum term 52 years. A public inquiry found the attack could and should have been prevented.",rel:["Schools/University","Residential","Commercial","Masterplan"],src:[["CPS","https://www.cps.gov.uk/node/25772"],["RTÉ (inquiry)","https://www.rte.ie/news/uk/2026/0413/1567947-southport-inquiry"]]},
+  {date:"2024-07-22",types:["Arson / incendiary","Sabotage"],cls:"state",open:true,country:"United Kingdom",also:["Germany"],loc:"Minworth, near Birmingham",lat:52.5300,lng:-1.7700,inc:"DHL incendiary parcel, Minworth",det:"A parcel containing an incendiary device caught fire at a logistics depot; nobody was hurt. A linked device ignited at Leipzig airport. Investigators attributed the parcels to Russian intelligence, which Russia denies.",rel:["Transport","Commercial"],src:[["Yahoo News","https://www.yahoo.com/news/articles/russian-spies-behind-parcel-bomb-173708663.html"],["The Moscow Times","https://www.themoscowtimes.com/2025/04/23/russias-gru-behind-airport-parcel-bombing-plot-european-intelligence-believes-a88846/pdf"]]},
+  {date:"2024-06-03",types:["Cyber"],cls:"criminal",country:"United Kingdom",loc:"South-east London hospitals",lat:51.5030,lng:-0.0870,inc:"Synnovis pathology ransomware attack",det:"Ransomware at an NHS pathology supplier delayed more than 11,000 outpatient and elective procedure appointments. Stolen data was published, and services were not fully restored until December 2024.",rel:["Hospital","Datacentre"],src:[["NHS England","https://www.england.nhs.uk/synnovis-cyber-incident/"]]},
+  {date:"2024-05-08",types:["Firearms"],cls:"terrorism",plot:true,country:"United Kingdom",loc:"Bolton and Manchester",lat:53.4808,lng:-2.2426,inc:"Manchester Jewish community gun plot",det:"An Islamic State-inspired plan to shoot people at a march and at Jewish sites was stopped when a suspect was arrested collecting firearms. Two men received life sentences in February 2026, with minimum terms of 37 and 26 years.",rel:["Schools/University","Residential","Commercial","Masterplan"],src:[["CPS","https://www.cps.gov.uk/north-west/news/terrorists-convicted-over-plot-targeting-jewish-communities"],["Greater Manchester Police","https://www.gmp.police.uk/news/greater-manchester/news/news/2026/february/three-men-jailed-for-69-years-after-foiled-terrorist-plot-intended-to-target-the-jewish-community-in-gm/"]]},
+  {date:"2024-03-20",types:["Arson / incendiary","Sabotage"],cls:"state",country:"United Kingdom",loc:"Leyton, London",lat:51.5686,lng:-0.0327,inc:"Leyton warehouse arson",det:"A warehouse holding aid and satellite equipment for Ukraine was set on fire by men recruited on behalf of Russia's Wagner Group. The organiser was jailed for 17 years in October 2025 in a case that used the National Security Act 2023.",rel:["Commercial","Transport"],src:[["CPS","https://www.cps.gov.uk/node/27578"],["Counter Terrorism Policing","https://www.counterterrorism.police.uk/group-convicted-after-russian-ordered-arson-attack-in-london/"]]},
+  {date:"2023-10-15",types:["Bladed weapon"],cls:"terrorism",country:"United Kingdom",loc:"Hartlepool",lat:54.6860,lng:-1.2130,inc:"Hartlepool stabbings",det:"A man tried to murder his housemate, then killed a 70-year-old man in the street, citing the conflict in Gaza. The judge found it was an act of terrorism. Life sentence.",rel:["Residential","Masterplan"],src:[["Counter Terrorism Policing","https://www.counterterrorism.police.uk/man-given-life-sentence-for-hartlepool-terrorist-attack/"]]},
+  {date:"2023-03-09",types:["Bladed weapon"],cls:"terrorism",country:"United Kingdom",loc:"Cheltenham",lat:51.9040,lng:-2.0900,inc:"Stabbing of a GCHQ-based US official",det:"A former GCHQ employee attacked a US National Security Agency worker outside a leisure centre near GCHQ. An example of insider grievance and hostile targeting of staff off site. Life sentence, minimum 13 years; the judge found it was a terrorist attack.",rel:["Government","Commercial"],src:[["CPS","https://www.cps.gov.uk/node/22570"]]},
+  {date:"2023-02-22",types:["Firearms"],cls:"terrorism",open:true,country:"United Kingdom",loc:"Omagh, County Tyrone",lat:54.5977,lng:-7.3000,inc:"Shooting of a senior police officer",det:"An off-duty detective chief inspector was shot several times at a sports complex, in front of his son, and was critically injured. Police identified the New IRA as their main line of inquiry.",rel:["Government"],src:[["PSNI","https://www.psni.police.uk/latest-news/investigation-update-attempted-murder-detective-chief-inspector-john-caldwell"]]},
+  {date:"2023-01-20",types:["Explosive / IED"],cls:"terrorism",plot:true,country:"United Kingdom",loc:"St James's Hospital, Leeds",lat:53.8070,lng:-1.5200,inc:"Leeds hospital bomb plot",det:"A hospital worker brought a pressure-cooker bomb to the hospital after earlier reconnaissance of RAF Menwith Hill. A patient talked him down and police were called. Life sentence, minimum 37 years.",rel:["Hospital","Government"],src:[["CPS","https://www.cps.gov.uk/node/24293"],["Sentencing remarks","https://www.judiciary.uk/wp-content/uploads/2025/03/Rex-v-Mohammad-Sohail-Farooq.pdf"]]},
+  {date:"2022-10-30",types:["Arson / incendiary"],cls:"terrorism",country:"United Kingdom",loc:"Dover, Kent",lat:51.1200,lng:1.3100,inc:"Dover migrant centre firebombing",det:"Crude incendiary devices were thrown at a Border Force processing centre, causing two minor injuries. The attacker then died, believed to be by suicide. Police said he was motivated by extreme right-wing ideology.",rel:["Government","Residential"],src:[["Al Jazeera","https://www.aljazeera.com/news/2022/11/5/attack-on-uk-immigration-centre-terrorist-incident-police"]]},
+  {date:"2022-10-14",types:["Protest / disorder"],cls:"criminal",country:"United Kingdom",loc:"National Gallery, London",lat:51.5089,lng:-0.1283,inc:"Soup thrown at Van Gogh's Sunflowers",det:"Two Just Stop Oil activists threw soup over the painting, which was behind protective glass. They were jailed in September 2024. A copycat attack followed within hours of sentencing.",rel:["Government","Commercial"],src:[["The Art Newspaper","https://www.theartnewspaper.com/2024/09/27/just-stop-oil-activists-who-poured-soup-over-vincent-van-goghs-sunflowers-sentenced-to-prison"]]},
+  {date:"2021-11-14",types:["Explosive / IED"],cls:"terrorism",country:"United Kingdom",loc:"Liverpool Women's Hospital",lat:53.3985,lng:-2.9606,inc:"Liverpool Women's Hospital bombing",det:"A homemade bomb exploded in a taxi at the hospital's main entrance, killing the bomber and injuring the driver. Declared a terrorist incident the next day. A 2023 police report found no evidence of extremist views and pointed to a grievance over asylum.",rel:["Hospital","Transport"],src:[["ITV News (2023 report)","https://itv.com/news/granada/2023-10-02/man-who-detonated-bomb-outside-hospital-had-grievance-against-british-state"]]},
+  {date:"2021-10-15",types:["Bladed weapon"],cls:"terrorism",country:"United Kingdom",loc:"Leigh-on-Sea, Essex",lat:51.5425,lng:0.6554,inc:"Murder of Sir David Amess MP",det:"The MP was stabbed to death at a constituency surgery. The attacker was convicted of murder and preparing acts of terrorism, and received a whole-life sentence.",rel:["Government","Commercial"],src:[["CPS","https://www.cps.gov.uk/cps/news/man-who-fatally-stabbed-mp-sir-david-amess-found-guilty-murder"]]},
+  {date:"2020-06-20",types:["Bladed weapon"],cls:"terrorism",country:"United Kingdom",loc:"Forbury Gardens, Reading",lat:51.4575,lng:-0.9660,inc:"Reading park stabbings",det:"Three men were killed and three others injured in a public park. The attacker received a whole-life sentence. The inquest found the deaths were probably avoidable, citing failings by several agencies.",rel:["Masterplan","Residential"],src:[["Judiciary (inquest findings)","https://www.judiciary.uk/wp-content/uploads/2024/04/Forbury-Gardens-Factual-Findings-for-Publication.pdf"]]},
+  {date:"2020-02-02",types:["Bladed weapon"],cls:"terrorism",country:"United Kingdom",loc:"Streatham, London",lat:51.4279,lng:-0.1310,inc:"Streatham High Road stabbings",det:"A man released from prison days earlier stabbed two people on a shopping street. Armed officers who were following him shot him dead; the attack lasted 62 seconds.",rel:["Commercial","Masterplan"],src:[["Counter Terrorism Policing","https://www.counterterrorism.police.uk/news/streatham-inquest-statement/"]]},
+  {date:"2020-01-09",types:["Bladed weapon"],cls:"terrorism",country:"United Kingdom",loc:"HMP Whitemoor, Cambridgeshire",lat:52.5747,lng:0.0800,inc:"HMP Whitemoor attack",det:"Two prisoners wearing fake suicide vests tried to murder a prison officer with improvised weapons. Both received life sentences.",rel:["Government"],src:[["Sentencing remarks","https://www.judiciary.uk/wp-content/uploads/2020/10/Ziamani-v-Brusthom-sentencing-remarks.pdf"]]},
+  // ---- Overseas ----
+  {date:"2026-03-01",types:["Drone / missile"],cls:"state",country:"United Arab Emirates",also:["Bahrain"],loc:"UAE and Bahrain",lat:null,lng:null,inc:"Drone strikes on AWS data centres",det:"Two data centres in the UAE were hit directly and one in Bahrain was damaged by a nearby strike during the Iran conflict, causing major cloud outages.",rel:["Datacentre","Commercial"],src:[["The National","https://www.thenationalnews.com/business/2026/03/03/drone-strikes-damage-amazon-data-centres-in-uae-and-bahrain-disrupting-services/"]]},
+  {date:"2026-02-28",types:["Drone / missile"],cls:"state",open:true,country:"United Arab Emirates",also:["Bahrain","Kuwait","Qatar"],loc:"Gulf states",lat:null,lng:null,inc:"Iranian strikes on Gulf states",det:"From 28 February 2026, Iranian missiles and drones hit Gulf states, with hotels, homes, civilian airports and embassies among the places struck and civilians killed. Dubai and Abu Dhabi airports were damaged.",rel:["Hotel","Transport","Residential","Government"],src:[["Human Rights Watch","https://www.hrw.org/news/2026/03/17/iran-unlawful-strikes-across-gulf-endanger-civilians"]]},
+  {date:"2026-02-06",types:["Explosive / IED"],cls:"terrorism",open:true,country:"Pakistan",loc:"Islamabad",lat:33.6600,lng:73.1500,inc:"Islamabad mosque suicide bombing",det:"A suicide bomber attacked a Shia mosque during Friday prayers, killing at least 31 people and injuring about 170. Claimed by an Islamic State affiliate.",rel:["Residential","Masterplan"],src:[["NPR","https://www.npr.org/2026/02/07/nx-s1-5704332/suicide-bombing-at-islamabad-mosque-kills-31-people"]]},
+  {date:"2026-01-03",types:["Arson / incendiary","Sabotage"],cls:"unconfirmed",open:true,country:"Germany",loc:"South-west Berlin",lat:52.4300,lng:13.3100,inc:"Berlin power supply arson",det:"An arson attack on power infrastructure cut electricity to about 45,000 homes and 2,200 businesses, some for up to five days. A left-wing extremist group claimed it, and federal prosecutors opened a terrorism investigation.",rel:["Datacentre","Residential","Hospital","Masterplan"],src:[["CBS News","https://www.cbsnews.com/news/berlin-power-outage-vulkangruppe-left-wing-arson-attack-called-terrorism/"],["OSW","https://www.osw.waw.pl/en/publikacje/analyses/2026-01-09/consequences-berlin-blackout"]]},
+  {date:"2025-12-14",types:["Firearms"],cls:"terrorism",open:true,country:"Australia",loc:"Bondi Beach, Sydney",lat:-33.8908,lng:151.2743,inc:"Bondi Beach Hanukkah shooting",det:"Two gunmen killed 15 people at an open-air Hanukkah event and injured dozens. Police described it as an Islamic State-inspired terrorist attack. One gunman died; the other was charged with murder and terrorism offences.",rel:["Masterplan","Commercial","Residential"],src:[["NPR","https://npr.org/2025/12/17/g-s1-102571/gunman-bondi-beach-charged-murder"]]},
+  {date:"2025-09-22",types:["Drone / missile"],cls:"unconfirmed",open:true,country:"Denmark",loc:"Copenhagen Airport",lat:55.6180,lng:12.6560,inc:"Copenhagen Airport drone closure",det:"Two to three large drones closed the airport for about four hours. Police concluded a capable operator was responsible but did not identify one. The prime minister called it the most serious attack on Danish infrastructure to date.",rel:["Transport","Government"],src:[["CBS News","https://www.cbsnews.com/news/copenhagen-airport-drones-interference-amid-russia-nato-incursions"]]},
+  {date:"2025-04-22",types:["Firearms"],cls:"terrorism",country:"India",loc:"Pahalgam, Jammu and Kashmir",lat:34.0100,lng:75.3200,inc:"Pahalgam tourist attack",det:"Gunmen killed at least 26 people at a tourist destination. The UN Security Council condemned it as a terrorist attack.",rel:["Hotel","Masterplan"],src:[["The Wire","https://thewire.in/world/in-strongest-terms-un-security-council-condemns-pahalgam-attack"]]},
+  {date:"2025-01-01",types:["Vehicle as a weapon","Firearms","Explosive / IED"],cls:"terrorism",country:"United States",loc:"Bourbon Street, New Orleans",lat:29.9550,lng:-90.0690,inc:"New Orleans truck attack",det:"A driver steered round a road closure into New Year crowds, killing 14 people and injuring at least 35, then shot at police and was killed. Explosive devices had been planted nearby. The FBI called it an act of terrorism inspired by Islamic State.",rel:["Masterplan","Commercial","Hotel"],src:[["Jurist","https://www.jurist.org/news/2025/01/fbi-confirms-lone-wolf-terrorist-responsible-for-new-orleans-attack/"],["Yahoo News","https://www.yahoo.com/news/fbi-provides-fatal-bourbon-street-165034222.html"]]},
+  {date:"2024-12-20",types:["Vehicle as a weapon"],cls:"criminal",country:"Germany",loc:"Magdeburg",lat:52.1310,lng:11.6390,inc:"Magdeburg Christmas market attack",det:"A driver sped through a crowded Christmas market, killing six people and injuring more than 300. Federal prosecutors did not treat it as terrorism. He was convicted of murder and given a life sentence in June 2026.",rel:["Masterplan","Commercial"],src:[["ITV News","https://www.itv.com/news/2026-06-26/german-christmas-market-attacker-sentenced-to-life"],["Euronews (classification)","https://www.euronews.com/2025/01/20/german-prosecutors-magdeburg-christmas-market-car-ramming-not-a-terrorist-attack"]]},
+  {date:"2024-11-11",types:["Vehicle as a weapon"],cls:"criminal",country:"China",loc:"Zhuhai",lat:22.2700,lng:113.5700,inc:"Zhuhai sports centre vehicle attack",det:"A driver rammed people exercising outside a sports centre, killing at least 35. Police linked it to anger over his divorce settlement, not terrorism.",rel:["Masterplan","Commercial"],src:[["PBS News","https://www.pbs.org/newshour/world/driver-kills-35-by-ramming-car-into-crowd-in-china-police-say-he-was-upset-about-his-divorce"]]},
+  {date:"2024-08-23",types:["Bladed weapon"],cls:"terrorism",country:"Germany",loc:"Solingen",lat:51.1710,lng:7.0830,inc:"Solingen festival stabbings",det:"Three people were killed at a festival marking the city's 650th anniversary. The attacker was convicted of murder, attempted murder and Islamic State membership, and given a life sentence.",rel:["Masterplan","Commercial"],src:[["Euronews","https://www.euronews.com/2025/09/10/man-convicted-of-murder-in-knife-attack-at-german-festival-and-sentenced-to-life-in-prison"]]},
+  {date:"2024-03-22",types:["Firearms","Arson / incendiary"],cls:"terrorism",country:"Russia",loc:"Crocus City Hall, near Moscow",lat:55.8260,lng:37.3900,inc:"Crocus City Hall attack",det:"Gunmen attacked a concert venue and set it on fire. Most reports put the dead at 149, with hundreds injured. Claimed by Islamic State. Nineteen people were convicted in March 2026.",rel:["Commercial","Masterplan"],src:[["CBS News","https://www.cbsnews.com/news/moscow-concert-hall-attack-convictions-isis"]]},
+  {date:"2023-10-16",types:["Firearms"],cls:"terrorism",country:"Belgium",loc:"Brussels",lat:50.8600,lng:4.3470,inc:"Brussels shooting of football supporters",det:"A gunman killed two Swedish supporters and wounded a third before a Belgium v Sweden match. The match was abandoned and spectators were held in the stadium. Islamic State claimed the attack.",rel:["Transport","Masterplan","Commercial"],src:[["Brussels Times","https://www.brusselstimes.com/brussels/1270858/brussels-marks-one-year-since-two-swedish-football-fans-were-shot-dead-in-terror-attacks"]]},
+  {date:"2023-10-07",types:["Firearms","Explosive / IED"],cls:"terrorism",country:"Israel",loc:"Re'im, southern Israel",lat:31.3970,lng:34.4710,inc:"Nova music festival attack (7 October)",det:"Hamas-led gunmen attacked an open-air festival as part of the wider 7 October assault. An Israeli military inquiry counted 378 people killed at or fleeing the festival and 44 abducted; counts vary slightly by source.",rel:["Masterplan","Commercial"],src:[["Times of Israel","https://www.timesofisrael.com/idf-okayed-nova-music-festival-but-didnt-inform-troops-deployed-at-border-probe-finds/"]]},
+  {date:"2022-11-13",types:["Explosive / IED"],cls:"terrorism",country:"Türkiye",loc:"Istiklal Avenue, Istanbul",lat:41.0340,lng:28.9780,inc:"Istanbul shopping street bombing",det:"A bomb left on a busy pedestrian shopping street killed six people; reports of the number injured range from 81 to 99. A Syrian national was given life sentences in 2024. Türkiye blamed Kurdish militants, who denied involvement.",rel:["Commercial","Masterplan","Hotel"],src:[["Hürriyet Daily News","https://hurriyetdailynews.com/istiklal-bomb-attacker-gets-multiple-life-sentences-192848"],["Al Arabiya","https://english.alarabiya.net/News/middle-east/2024/04/26/turkish-court-convicts-syrian-woman-over-istanbul-bombing"]]},
+  {date:"2022-08-19",types:["Explosive / IED","Firearms"],cls:"terrorism",country:"Somalia",loc:"Hayat Hotel, Mogadishu",lat:2.0300,lng:45.3000,inc:"Mogadishu hotel siege",det:"Al-Shabaab used car bombs to breach a hotel and held it for about 30 hours. Officials reported 21 dead and 117 injured.",rel:["Hotel","Government"],src:[["CBS News","https://cbsnews.com/amp/news/somalia-hotel-attack-mogadishu"]]},
+  {date:"2022-05-14",types:["Firearms"],cls:"terrorism",country:"United States",loc:"Buffalo, New York",lat:42.9090,lng:-78.8520,inc:"Buffalo supermarket shooting",det:"A white supremacist killed ten Black people at a supermarket he had chosen because of its community. He pleaded guilty to charges including domestic terrorism and was sentenced to life without parole.",rel:["Commercial","Residential"],src:[["NPR","https://www.npr.org/2023/02/15/1156996712/buffalo-tops-shooting-new-york-sentencing"]]},
+  {date:"2022-03-25",types:["Drone / missile"],cls:"state",country:"Saudi Arabia",loc:"North Jeddah",lat:21.7000,lng:39.2000,inc:"Houthi strike on Jeddah fuel depot",det:"An Aramco fuel depot was hit during the Formula One race weekend, setting two storage tanks on fire. No injuries were reported and the event went ahead.",rel:["Transport","Commercial","Masterplan"],src:[["Al Jazeera","https://www.aljazeera.com/news/2022/3/25/saudi-aramco-jeddah-storage-facility-hit-by-attack"]]},
+  {date:"2022-02-10",types:["Drone / missile"],cls:"state",country:"Saudi Arabia",loc:"Abha International Airport",lat:18.2404,lng:42.6566,inc:"Drone attack on Abha Airport",det:"Air defences intercepted an explosive drone aimed at the airport; falling debris injured 12 people. Claimed by the Houthis.",rel:["Transport","Government"],src:[["Al Jazeera","https://www.aljazeera.com/news/2022/2/10/saudi-arabia-intercepts-drone-attack-12-injured"]]},
+  {date:"2022-01-17",types:["Drone / missile"],cls:"terrorism",country:"United Arab Emirates",loc:"Musaffah, Abu Dhabi",lat:24.3300,lng:54.4700,inc:"Houthi attack on Abu Dhabi",det:"Three people were killed and six injured when fuel tankers exploded near oil storage; a separate fire broke out at the airport. The UN Security Council condemned it as a terrorist attack.",rel:["Transport","Commercial"],src:[["UAE Ministry of Foreign Affairs","https://www.mofa.gov.ae/en/mediahub/news/2022/1/17/17-01-2022-uae-terrorism"],["NPR","https://www.npr.org/2022/01/24/1075261342/u-a-e-intercepted-two-missiles-from-yemens-houthis"]]},
+  {date:"2021-05-07",types:["Cyber"],cls:"criminal",country:"United States",loc:"US east coast",lat:null,lng:null,inc:"Colonial Pipeline ransomware attack",det:"A ransomware attack led the operator to shut down a major fuel pipeline. It paid a ransom of about 75 bitcoin, most of which the US Justice Department later recovered.",rel:["Transport","Datacentre","Commercial"],src:[["US Department of Justice","https://www.justice.gov/archives/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside"]]},
+  {date:"2020-11-11",types:["Explosive / IED"],cls:"terrorism",country:"Saudi Arabia",loc:"Jeddah",lat:21.4900,lng:39.1800,inc:"Jeddah Remembrance ceremony bombing",det:"A bomb exploded at a First World War commemoration attended by Western diplomats at a non-Muslim cemetery. Reports of the number injured range from two to four. Claimed by Islamic State.",rel:["Government","Masterplan"],src:[["Al Jazeera","https://www.aljazeera.com/news/2020/11/11/saudi-arabia-4-wounded-in-bomb-blast-at-wwi-memorial-in-jeddah"],["The National (claim)","https://www.thenationalnews.com/world/gcc/isis-claims-responsibility-for-jeddah-remembrance-day-attack-1.1110423"]]},
+  {date:"2020-11-02",types:["Firearms"],cls:"terrorism",country:"Austria",loc:"Vienna",lat:48.2110,lng:16.3750,inc:"Vienna city centre shooting",det:"An Islamic State supporter killed four people and injured 23 in the city centre before police shot him dead. Accomplices were convicted in 2023.",rel:["Commercial","Masterplan","Hotel"],src:[["Fox News (AP)","https://www.foxnews.com/world/vienna-court-convicts-alleged-accomplices-2020-islamic-state-shooting"]]},
+  {date:"2020-10-29",types:["Bladed weapon"],cls:"terrorism",country:"France",loc:"Notre-Dame Basilica, Nice",lat:43.7040,lng:7.2660,inc:"Nice basilica stabbings",det:"Three people were killed inside and near the basilica. The attacker was sentenced to life without parole in February 2025, and reports say this was upheld on appeal in December 2026.",rel:["Commercial","Masterplan"],src:[["RTÉ","https://www.rte.ie/news/europe/2025/0226/1499147-nice-church-attack"],["Catholic World Report (appeal)","https://www.catholicworldreport.com/2026/12/21/french-court-upholds-life-without-parole-for-nice-basilica-killer/"]]},
+  {date:"2020-10-16",types:["Bladed weapon"],cls:"terrorism",country:"France",loc:"Conflans-Sainte-Honorine",lat:48.9970,lng:2.0980,inc:"Murder of teacher Samuel Paty",det:"A teacher was killed outside his school after an online campaign against him. Police shot the attacker dead. Eight adults were convicted in 2024 over their involvement.",rel:["Schools/University","Residential","Government","Masterplan"],src:[["ABC News (AP)","https://abcnews.go.com/International/wireStory/frances-anti-terrorism-court-convicts-8-people-involvement-116977641"]]},
+  {date:"2020-02-19",types:["Firearms"],cls:"terrorism",country:"Germany",loc:"Hanau",lat:50.1330,lng:8.9170,inc:"Hanau shisha bar shootings",det:"A gunman with racist motives killed nine people at shisha bars and nearby, then his mother and himself. Federal prosecutors treated it as far-right terrorism and found no accomplices.",rel:["Commercial","Residential"],src:[["Al Jazeera","https://www.aljazeera.com/news/2020/02/20/germany-probes-deadly-hanau-shooting-as-far-right-attack/"]]}
+];
+const INCIDENT_FILTER_DEFAULT={types:[],where:"all",cls:"all",from:"2020",relOnly:false};
+// The filter is stored with the assessment (ctx.incidentFilter), so it may come from an
+// older or hand-edited file: anything unknown falls back to the default.
+function cleanIncidentFilter(f){
+  f=f&&typeof f==="object"?f:{};
+  return{
+    types:Array.isArray(f.types)?INCIDENT_TYPES.filter(function(t){return f.types.indexOf(t)>=0}):[],
+    where:["all","uk","overseas"].indexOf(f.where)>=0?f.where:"all",
+    cls:Object.prototype.hasOwnProperty.call(INCIDENT_CLASSES,String(f.cls))?f.cls:"all",
+    from:/^20[2-9]\d$/.test(String(f.from))&&INCIDENT_DB.some(function(i){return i.date.slice(0,4)===String(f.from)})?String(f.from):"2020",
+    relOnly:f.relOnly===true
+  };
+}
+function fmtIncidentDate(d){
+  var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p=d.split("-");
+  return(p[2]?Number(p[2])+" ":"")+m[Number(p[1])-1]+" "+p[0];
+}
+function milesBetween(aLat,aLng,bLat,bLng){
+  var r=Math.PI/180,dLat=(bLat-aLat)*r,dLon=(bLng-aLng)*r;
+  var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(aLat*r)*Math.cos(bLat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 3959*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function IncidentsPanel({filter,onFilter,country,siteLat,siteLng,asset}){
+  var E=React.createElement,UK="United Kingdom";
+  var f=cleanIncidentFilter(filter),site=country||UK;
+  var assetKnown=!!asset&&INCIDENT_DB.some(function(i){return i.rel.indexOf(asset)>=0});
+  var set=function(patch){onFilter(Object.assign({},f,patch))};
+  var inCountry=function(i,c){return i.country===c||(i.also||[]).indexOf(c)>=0};
+  // Everything except the type filter, so each type button can show how many it would add.
+  var base=INCIDENT_DB.filter(function(i){
+    return i.date.slice(0,4)>=f.from
+      &&(f.where==="all"||(f.where==="uk")===(i.country===UK))
+      &&(f.cls==="all"||i.cls===f.cls)
+      &&(!f.relOnly||!assetKnown||i.rel.indexOf(asset)>=0);
+  });
+  var shown=base.filter(function(i){return!f.types.length||i.types.some(function(t){return f.types.indexOf(t)>=0})})
+    .map(function(i){return{i:i,dist:siteLat!=null&&siteLng!=null&&i.lat!=null?milesBetween(siteLat,siteLng,i.lat,i.lng):null}})
+    .sort(function(a,b){return a.i.date<b.i.date?1:a.i.date>b.i.date?-1:0});
+  var groups=[],take=function(title,test){
+    var hit=shown.filter(test);
+    shown=shown.filter(function(x){return hit.indexOf(x)<0});
+    if(hit.length)groups.push({title:title,rows:hit});
+  };
+  var total=shown.length;
+  if(site===UK){
+    take("Within 25 miles of the site",function(x){return x.dist!=null&&x.dist<=25});
+    take("United Kingdom",function(x){return x.i.country===UK});
+    take("Overseas",function(){return true});
+  }else{
+    take(site,function(x){return inCountry(x.i,site)});
+    take("Other countries",function(){return true});
+  }
+  var filtered=f.types.length||f.where!=="all"||f.cls!=="all"||f.from!=="2020"||(f.relOnly&&assetKnown);
+  var years=[];INCIDENT_DB.forEach(function(i){var y=i.date.slice(0,4);if(years.indexOf(y)<0)years.push(y)});years.sort();
+  var desc=[
+    f.types.length?f.types.join(", "):"all incident types",
+    f.where==="uk"?"UK only":f.where==="overseas"?"overseas only":"UK and overseas",
+    f.cls==="all"?"all classifications":INCIDENT_CLASSES[f.cls].label.toLowerCase(),
+    f.from+" onwards"
+  ].concat(f.relOnly&&assetKnown?["relevant to "+asset+" only"]:[]).join(" · ");
+  var stale=(Date.now()-Date.parse(INCIDENTS_REVIEWED))/86400000>180;
+  var selStyle={padding:"5px 8px",fontSize:12,border:"1px solid #cbd5e1",borderRadius:5,background:"#fff",color:"#1e293b",fontFamily:"inherit"};
+  var sel=function(label,value,opts,key){
+    return E("label",{style:{fontSize:12,color:"#475569",display:"flex",alignItems:"center",gap:6}},label,
+      E("select",{value:value,style:selStyle,onChange:function(e){var p={};p[key]=e.target.value;set(p)}},
+        opts.map(function(o){return E("option",{key:o[0],value:o[0]},o[1])})));
+  };
+  var tag=function(text,color,bg,tip){return E("span",{key:text,className:"badge",title:tip,style:{backgroundColor:bg,color:color,fontSize:10,whiteSpace:"normal",textAlign:"left"}},text)};
+  var row=function(x){
+    var i=x.i,relevant=!assetKnown||i.rel.indexOf(asset)>=0,c=INCIDENT_CLASSES[i.cls];
+    return E("tr",{key:i.date+i.inc,"data-incident":i.inc,style:{opacity:relevant?1:0.45}},
+      E("td",{style:{fontSize:12,whiteSpace:"nowrap"}},fmtIncidentDate(i.date)),
+      E("td",{className:"text-left"},E("div",{style:{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:3}},
+        i.types.map(function(t){return tag(t,"#1e3a8a","#eff6ff")}))),
+      E("td",{className:"text-left",style:{fontSize:12}},
+        E("div",{style:{fontWeight:600,color:"#1e293b"}},i.inc),
+        E("div",{style:{fontSize:11,color:"#64748b",margin:"2px 0 4px"}},i.loc+(i.country===UK||i.loc.indexOf(i.country)>=0?"":", "+i.country)+(x.dist!=null&&x.dist<=250?" ("+Math.round(x.dist)+" mi)":"")),
+        E("div",{style:{display:"flex",flexWrap:"wrap",gap:3}},tag(c.label,c.color,c.bg,c.tip),i.plot&&tag("Disrupted plot","#166534","#f0fdf4","Stopped before the intended attack was carried out"))),
+      E("td",{className:"text-left",style:{fontSize:12,color:"#475569",lineHeight:1.5}},i.det,
+        i.open&&E("div",{style:{fontSize:11,color:"#92400e",marginTop:3}},"Still developing when last reviewed. Check the current position before citing."),
+        E("div",{style:{fontSize:11,color:"#64748b",marginTop:3}},"Source: ",i.src.map(function(s,n){
+          return E(React.Fragment,{key:s[1]},n?"; ":"",E("a",{href:s[1],target:"_blank",rel:"noopener noreferrer",style:{color:"#1d4ed8",textDecoration:"underline"}},s[0]))}))),
+      E("td",null,E("div",{style:{display:"flex",flexWrap:"wrap",gap:2}},
+        i.rel.map(function(r){var on=asset===r;return E("span",{key:r,style:{fontSize:10,background:on?"#1B2A4A":"#f1f5f9",color:on?"#fff":"#64748b",padding:"1px 4px",borderRadius:3,fontWeight:600}},r)})))
+    );
+  };
+  return E("div",{id:"incidents-panel",style:{border:"1px solid #e2e8f0",borderTop:"none",borderRadius:"0 0 10px 10px",overflow:"hidden",background:"#fff"}},
+    E("div",{style:{padding:"10px 16px",background:"#fafafa",borderBottom:"1px solid #e2e8f0"}},
+      E("div",{style:{fontSize:13,fontWeight:700,color:"#7f1d1d"}},"SIGNIFICANT INCIDENTS & PLOTS (2020–PRESENT)"),
+      E("div",{style:{fontSize:12,color:"#64748b"}},"UK and overseas context for the threat assessment. Each entry links to a published source."+(assetKnown?" Rows less relevant to "+asset+" are dimmed.":""))),
+    E("div",{"data-capture-hide":"1",style:{padding:"12px 16px",borderBottom:"1px solid #e2e8f0"}},
+      E("div",{role:"group","aria-label":"Incident type",style:{display:"flex",flexWrap:"wrap",gap:6,marginBottom:10}},
+        E("button",{type:"button",className:"preset-btn"+(f.types.length?"":" active"),"aria-pressed":!f.types.length,onClick:function(){set({types:[]})}},"All types ("+base.length+")"),
+        INCIDENT_TYPES.map(function(t){
+          var on=f.types.indexOf(t)>=0,n=base.filter(function(i){return i.types.indexOf(t)>=0}).length;
+          return E("button",{key:t,type:"button",className:"preset-btn"+(on?" active":""),"aria-pressed":on,
+            onClick:function(){set({types:on?f.types.filter(function(v){return v!==t}):f.types.concat(t)})}},t+" ("+n+")");
+        })),
+      E("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px 16px",alignItems:"center"}},
+        sel("Location",f.where,[["all","UK and overseas"],["uk","UK only"],["overseas","Overseas only"]],"where"),
+        sel("Classification",f.cls,[["all","All"]].concat(Object.keys(INCIDENT_CLASSES).map(function(k){return[k,INCIDENT_CLASSES[k].label]})),"cls"),
+        sel("From",f.from,years.map(function(y){return[y,y]}),"from"),
+        assetKnown&&E("label",{style:{fontSize:12,color:"#475569",display:"flex",alignItems:"center",gap:6,cursor:"pointer"}},
+          E("input",{type:"checkbox",checked:f.relOnly,onChange:function(e){set({relOnly:e.target.checked})}}),"Relevant to "+asset+" only"),
+        filtered?E("button",{type:"button",className:"btn btn-outline btn-sm",onClick:function(){onFilter(INCIDENT_FILTER_DEFAULT)}},"Clear filters"):null)),
+    E("div",{"aria-live":"polite",style:{padding:"8px 16px",fontSize:12,color:"#475569",borderBottom:"1px solid #e2e8f0"}},
+      E("strong",null,"Showing "+total+" of "+INCIDENT_DB.length)," — "+desc),
+    total?E("div",{style:{overflowX:"auto"}},E("table",{style:{fontSize:12,minWidth:760}},
+      E("thead",null,E("tr",null,
+        E("th",{style:{width:90,fontSize:12}},"Date"),
+        E("th",{className:"left",style:{width:120,fontSize:12}},"Type"),
+        E("th",{className:"left",style:{width:210,fontSize:12}},"Incident"),
+        E("th",{className:"left",style:{fontSize:12}},"Details"),
+        E("th",{style:{width:120,fontSize:12}},"Relevance"))),
+      E("tbody",null,groups.map(function(g){
+        return[E("tr",{key:"g-"+g.title},E("td",{colSpan:5,className:"text-left",style:{background:"#f8fafc",fontWeight:700,fontSize:12,color:"#7f1d1d",padding:"8px 12px"}},g.title+" ("+g.rows.length+")"))].concat(g.rows.map(row));
+      }))))
+    :E("div",{style:{padding:24,textAlign:"center",fontSize:13,color:"#64748b"}},"No listed incidents match these filters. That does not mean none have happened: this is a selected list."),
+    E("div",{style:{fontSize:12,color:"#64748b",padding:"10px 16px",borderTop:"1px solid #e2e8f0"}},
+      "Selected incidents, not a complete record. Casualty figures are as reported by the linked source. List last reviewed "+fmtIncidentDate(INCIDENTS_REVIEWED)+".",
+      stale&&E("strong",{style:{color:"#b45309"}}," This was over six months ago: check for newer incidents before relying on it."))
+  );
+}
+
 const SENTINEL_NAV=[
   {group:"Project",items:[
     {id:"context",    label:"Context",                   icon:"home",  badge:null},
@@ -1494,7 +1694,7 @@ function RiskCommentsPanel({riskId,comments,onAdd,onRemove,colSpan}){
   );
 }
 
-const VERSION="2.074";
+const VERSION="2.075";
 // Client data stays in the browser and in JSON files the user saves. Nothing is uploaded to GitHub or any other
 // store, and the GitHub token is never kept. Set false only for a deliberate private-repo back-up deployment.
 const NO_CLOUD=true;
@@ -5457,79 +5657,8 @@ IMPORTANT: Respond ONLY with a JSON object (no markdown, no backticks, no explan
           // Martyn's Law
           martynsLawCard(),
 
-          // Incidents table
-          React.createElement("div",{style:{border:"1px solid #e2e8f0",borderTop:"none",borderRadius:"0 0 10px 10px",overflow:"hidden"}},
-            React.createElement("div",{style:{padding:"10px 16px",background:"#fafafa",borderBottom:"1px solid #e2e8f0"}},
-              React.createElement("div",{style:{fontSize:13,fontWeight:700,color:"#7f1d1d"}},"SIGNIFICANT INCIDENTS & PLOTS (2020\u2013PRESENT)"),
-              React.createElement("div",{style:{fontSize:12,color:"#64748b"}},"Context for the terrorism threat assessment. Rows dimmed if asset type does not match incident relevance.")
-            ),
-            React.createElement("table",{style:{fontSize:12}},
-              React.createElement("thead",null,React.createElement("tr",null,
-                React.createElement("th",{style:{width:80,fontSize:12}},"Date"),
-                React.createElement("th",{style:{width:100,fontSize:12}},"Type"),
-                React.createElement("th",{className:"left",style:{fontSize:12}},"Incident"),
-                React.createElement("th",{className:"left",style:{fontSize:12}},"Details"),
-                React.createElement("th",{style:{width:120,fontSize:12}},"Relevance")
-              )),
-              React.createElement("tbody",null,
-              ...(function(){
-                var incidents=[
-                  {date:"Nov 2024",type:"Bladed",inc:"Southport Attack",det:"Stabbing attack at a children's dance class in Southport. Three children killed, multiple injured. Led to widespread public order incidents.",rel:["Residential","Commercial","Masterplan"],lat:53.6475,lng:-3.0053,loc:"Southport"},
-                  {date:"Oct 2023",type:"Bladed/IED",inc:"Counter-terrorism arrests",det:"Multiple arrests across the UK linked to planned terrorist attacks on public spaces and transport infrastructure.",rel:["Transport","Commercial","Government","Masterplan"],lat:51.5074,lng:-0.1278,loc:"Nationwide"},
-                  {date:"2023",type:"Threat",inc:"Elevated threat to elected officials",det:"JTAC assessed increased threat to MPs, councillors and government buildings following targeted threats at constituency offices.",rel:["Government"],lat:51.5,lng:-0.12,loc:"Nationwide"},
-                  {date:"Sep 2023",type:"VAAW",inc:"School attack attempt",det:"Vehicle driven at school gates during drop-off. Driver arrested on terrorism charges. Highlighted vulnerability of education facilities.",rel:["Residential","Masterplan"],lat:51.5833,lng:0.55,loc:"Essex"},
-                  {date:"2022-23",type:"Drone",inc:"Drone incursions at CNI",det:"Unauthorised drone flights over airports, military sites, power stations and government buildings. Led to enhanced counter-UAS measures.",rel:["Transport","Datacentre","Government"],lat:51.47,lng:-0.46,loc:"Multiple"},
-                  {date:"Oct 2022",type:"IED/Fire",inc:"Dover immigration centre attack",det:"Incendiary devices thrown at immigration centre. Attacker died at scene. Lone-actor attack on government facility.",rel:["Government","Commercial"],lat:51.1295,lng:1.3089,loc:"Dover"},
-                  {date:"Oct 2021",type:"Bladed",inc:"Murder of Sir David Amess MP",det:"Fatal stabbing of MP during constituency surgery in Leigh-on-Sea. Attacker convicted. Led to security review for elected officials.",rel:["Government","Commercial"],lat:51.5425,lng:0.6554,loc:"Leigh-on-Sea"},
-                  {date:"Sep 2021",type:"PBIED",inc:"Liverpool Women's Hospital bombing",det:"IED detonated in taxi outside hospital. Attacker killed, driver injured. Device partially detonated.",rel:["Hospital","Transport"],lat:53.4012,lng:-2.9685,loc:"Liverpool"},
-                  {date:"2021",type:"Cyber",inc:"NHS ransomware attacks",det:"Cyber threats targeting healthcare and CNI. Multiple NHS trusts hit by ransomware. SolarWinds and Exchange vulnerabilities exploited.",rel:["Hospital","Datacentre","Government"],lat:51.5,lng:-0.12,loc:"Nationwide"},
-                  {date:"2020-25",type:"XRW",inc:"Extreme right-wing threat",det:"Sustained growth in XRW terrorism, particularly online radicalisation. Multiple plots disrupted. 25% of late-stage plots now XRW-linked.",rel:["Residential","Commercial","Government","Masterplan","Transport"],lat:51.5,lng:-0.12,loc:"Nationwide"},
-                  {date:"2020-25",type:"Lone Actor",inc:"Lone actor / self-initiated threat",det:"Lone actors using low-sophistication methods (bladed weapons, vehicles) remain the most likely attack form. Difficult to detect.",rel:["Residential","Commercial","Transport","Hotel","Masterplan"],lat:51.5,lng:-0.12,loc:"Nationwide"},
-                  {date:"Jun 2020",type:"Bladed",inc:"Reading park stabbing",det:"Three killed in a park in Reading. Convicted of murder with terrorist motivation. Highlighted public space vulnerability.",rel:["Masterplan","Residential"],lat:51.4543,lng:-0.9781,loc:"Reading"}
-                ];
-                // Calculate distance from site if we have coords
-                var siteLat=crimeData?crimeData.lat:null;
-                var siteLng=crimeData?crimeData.lng:null;
-                if(!siteLat&&ctx.postcode){/* no coords available, skip distance */}
-                incidents.forEach(function(inc){
-                  if(siteLat&&inc.lat){
-                    var R=3959;var dLat=(inc.lat-siteLat)*Math.PI/180;var dLon=(inc.lng-siteLng)*Math.PI/180;
-                    var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(siteLat*Math.PI/180)*Math.cos(inc.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
-                    inc.dist=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-                  }else{inc.dist=9999}
-                });
-                var nearSite=incidents.filter(function(inc){return inc.dist<=25});
-                var national=incidents.filter(function(inc){return inc.dist>25});
-                var renderRow=function(inc,i,label){
-                  var relevant=activeAssetPreset?inc.rel.includes(activeAssetPreset):true;
-                  return React.createElement("tr",{key:label+i,style:{opacity:relevant?1:0.35}},
-                    React.createElement("td",{style:{fontSize:12}},inc.date),
-                    React.createElement("td",null,React.createElement("span",{className:"badge",style:{backgroundColor:"#fef2f2",color:"#dc2626",fontSize:10}},inc.type)),
-                    React.createElement("td",{className:"text-left",style:{fontSize:12,fontWeight:600}},inc.inc),
-                    React.createElement("td",{className:"text-left",style:{fontSize:12,color:"#475569"}},inc.det),
-                    React.createElement("td",null,
-                      React.createElement("div",{style:{fontSize:10,fontWeight:600,color:"#64748b",marginBottom:2}},inc.loc+(inc.dist<9999?" ("+Math.round(inc.dist)+"mi)":"")),
-                      React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:2}},
-                        inc.rel.map(function(r){return React.createElement("span",{key:r,style:{fontSize:9,background:activeAssetPreset===r?"#1B2A4A":"#f1f5f9",color:activeAssetPreset===r?"#fff":"#64748b",padding:"1px 4px",borderRadius:3,fontWeight:600}},r)})
-                      )
-                    )
-                  );
-                };
-                var rows=[];
-                if(nearSite.length>0&&siteLat){
-                  rows.push(React.createElement("tr",{key:"hdr-near"},React.createElement("td",{colSpan:5,style:{background:"#fef2f2",fontWeight:700,fontSize:12,color:"#7f1d1d",padding:"8px 12px"}},"INCIDENTS WITHIN 25 MILES OF SITE ("+nearSite.length+")")));
-                  nearSite.forEach(function(inc,i){rows.push(renderRow(inc,i,"near"))});
-                  rows.push(React.createElement("tr",{key:"hdr-nat"},React.createElement("td",{colSpan:5,style:{background:"#f8fafc",fontWeight:700,fontSize:12,color:"#475569",padding:"8px 12px"}},"NATIONAL CONTEXT ("+national.length+")")));
-                  national.forEach(function(inc,i){rows.push(renderRow(inc,i,"nat"))});
-                }else{
-                  incidents.forEach(function(inc,i){rows.push(renderRow(inc,i,"all"))});
-                }
-                return rows;
-              })()
-            )
-          ),
-          React.createElement("div",{style:{fontSize:12,color:"#64748b",padding:"10px 16px"}},"Sources: MI5, Counter Terrorism Policing, JTAC, open source reporting. Not exhaustive.")
-        )
+          // Incidents (filterable list, UK and overseas)
+          React.createElement(IncidentsPanel,{filter:ctx.incidentFilter,onFilter:function(f){setCtx(function(p){return Object.assign({},p,{incidentFilter:f})})},country:ctx.country,siteLat:crimeData?crimeData.lat:null,siteLng:crimeData?crimeData.lng:null,asset:activeAssetPreset})
         )
         :
         React.createElement("div",{id:"terrorism-report-section",style:{marginTop:24}},
@@ -5537,12 +5666,13 @@ IMPORTANT: Respond ONLY with a JSON object (no markdown, no backticks, no explan
             React.createElement("div",{style:{fontSize:15,fontWeight:700}},"International Terrorism & Security Context"),
             React.createElement("div",{style:{fontSize:12,opacity:0.8}},"MI5/JTAC threat levels are UK-specific and do not apply outside the UK.")
           ),
-          React.createElement("div",{style:{border:"1px solid #e2e8f0",borderTop:"none",borderRadius:"0 0 10px 10px",padding:16,background:"#fff"}},
+          React.createElement("div",{style:{border:"1px solid #e2e8f0",borderTop:"none",padding:16,background:"#fff"}},
             ctx.crimeContext
               ?React.createElement("div",{style:{fontSize:13,color:"#334155",lineHeight:1.6,whiteSpace:"pre-wrap"}},ctx.crimeContext)
               :React.createElement("div",{style:{fontSize:13,color:"#64748b"}},"No crime & security context entered yet — add it above so it appears here and in exports."),
             React.createElement("div",{style:{fontSize:12,color:"#64748b",marginTop:10}},"For terrorism threat guidance outside the UK, consult the relevant national security agency or your organisation's travel security advisor for "+(ctx.country||"this location")+".")
-          )
+          ),
+          React.createElement(IncidentsPanel,{filter:ctx.incidentFilter,onFilter:function(f){setCtx(function(p){return Object.assign({},p,{incidentFilter:f})})},country:ctx.country,siteLat:null,siteLng:null,asset:activeAssetPreset})
         )
       ),
 
