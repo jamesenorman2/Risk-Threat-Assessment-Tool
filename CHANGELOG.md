@@ -4,6 +4,17 @@ All notable changes to the Risk & Threat Assessment Tool are recorded here.
 
 ---
 
+## v2.076 — 2026-12-24
+
+**Earlier landmark attacks added**
+- 30 attacks from 1979 to 2019, UK and overseas (including the Saudi compound, consulate and oil
+  facility attacks), each checked against a public source
+- Hidden to start with: the list still opens on 2020 onwards. "Show earlier attacks" or
+  From: "All years" brings them in, and the choice is saved with the assessment
+- One 2023 entry added: the Galaxy Leader hijacking in the Red Sea
+
+---
+
 ## v2.075 — 2026-12-23
 
 **Significant Incidents & Plots rebuilt**
