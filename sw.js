@@ -1,10 +1,10 @@
 /*
   Service worker for the Security Risk & Threat Assessment Tool.
 
-  Scope is the site root, so it must be served from "/sw.js". The app is a
-  single HTML document with its libraries on public CDNs, so there are two
-  caches: the app shell (same-origin documents and icons) and third-party
-  assets (React, Leaflet, web fonts) which are stored as opaque responses.
+  Scope is the site root, so it must be served from "/sw.js". Everything the
+  app needs to start is saved on the first visit: the page, its libraries and
+  fonts (build.js puts them under /vendor and lists them here) and the
+  reference libraries from /api/db, so it opens with no signal, presets included.
 
   __APP_VERSION__ is replaced with the app version by build.js, so every
   release lands in a fresh cache and the old ones are dropped on activate.
@@ -12,27 +12,18 @@
 var APP_VERSION = "__APP_VERSION__";
 var VERSION = APP_VERSION.charAt(0) === "_" ? "dev" : APP_VERSION;
 var SHELL_CACHE = "rta-shell-v" + VERSION;
-var ASSET_CACHE = "rta-assets-v" + VERSION;
 var SHELL_URLS = [
   "/",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/icons/favicon.svg"
-];
-
-// Hosts whose assets the app needs to start up offline.
-var ASSET_HOSTS = [
-  "cdnjs.cloudflare.com",
-  "unpkg.com",
-  "fonts.googleapis.com",
-  "fonts.gstatic.com"
+  "/icons/favicon.svg",
+  "/api/db",
+  /*__VENDOR__*/
 ];
 
 function isCacheable(response) {
-  // Opaque responses (no-cors CDN fetches) can't be inspected but are usable
-  // by the browser when replayed; anything else must be a clean 200.
-  return response && (response.type === "opaque" || response.ok);
+  return response && response.ok && response.type === "basic";
 }
 
 self.addEventListener("install", function (event) {
@@ -52,7 +43,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== SHELL_CACHE && key !== ASSET_CACHE && key.indexOf("rta-") === 0) {
+        if (key !== SHELL_CACHE && key.indexOf("rta-") === 0) {
           return caches.delete(key);
         }
       }));
@@ -70,7 +61,7 @@ function networkFirst(request, cacheName, fallbackUrl) {
     return response;
   }).catch(function () {
     return caches.match(fallbackUrl || request).then(function (hit) {
-      return hit || caches.match("/") || Response.error();
+      return hit || Response.error();
     });
   });
 }
@@ -97,7 +88,13 @@ self.addEventListener("fetch", function (event) {
   try { url = new URL(request.url); } catch (e) { return; }
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-  // API traffic is always live — never cached, never served stale.
+  // The reference libraries behind the presets: live when there is a connection.
+  if (url.origin === self.location.origin && url.pathname === "/api/db") {
+    event.respondWith(networkFirst(request, SHELL_CACHE, "/api/db"));
+    return;
+  }
+
+  // All other API traffic is always live — never cached, never served stale.
   if (url.origin === self.location.origin && url.pathname.indexOf("/api/") === 0) return;
 
   // Page loads: prefer the network so a new release is picked up immediately,
@@ -109,10 +106,5 @@ self.addEventListener("fetch", function (event) {
 
   if (url.origin === self.location.origin) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
-    return;
-  }
-
-  if (ASSET_HOSTS.indexOf(url.hostname) !== -1) {
-    event.respondWith(cacheFirst(request, ASSET_CACHE));
   }
 });

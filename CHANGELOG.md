@@ -4,6 +4,16 @@ All notable changes to the Risk & Threat Assessment Tool are recorded here.
 
 ---
 
+## v2.077 — 2026-12-26
+
+**Opens with no signal after one visit**
+- The hosted app now carries its own copies of the libraries and fonts it needs, instead of
+  fetching them from other sites. Before, it came up blank offline if it had only been opened once
+- The reference libraries behind the presets are saved on the device too, so presets work offline
+- Still needs a connection: map backgrounds, the live threat level and the Martyn's Law check
+
+---
+
 ## v2.076 — 2026-12-24
 
 **Earlier landmark attacks added**

@@ -1730,7 +1730,7 @@ function RiskCommentsPanel({riskId,comments,onAdd,onRemove,colSpan}){
   );
 }
 
-const VERSION="2.076";
+const VERSION="2.077";
 // Client data stays in the browser and in JSON files the user saves. Nothing is uploaded to GitHub or any other
 // store, and the GitHub token is never kept. Set false only for a deliberate private-repo back-up deployment.
 const NO_CLOUD=true;
@@ -2970,7 +2970,7 @@ function App(){
     if(!el){showToast("Section not ready");return}
     if(typeof html2canvas==="undefined"){
       var s=document.createElement("script");
-      s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+      s.src=(window.__RTA_VENDOR__||"https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/")+"html2canvas.min.js";
       s.onload=function(){captureReport(el,toastMsg)};
       s.onerror=function(){showToast("Could not load capture library")};
       document.head.appendChild(s);
